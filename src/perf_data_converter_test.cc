@@ -16,6 +16,7 @@
 #include <cstring>
 #include <fstream>
 #include <ios>
+#include <limits>
 #include <map>
 #include <memory>
 #include <sstream>
@@ -631,6 +632,26 @@ TEST_F(PerfDataConverterTest, DropsLostEvents) {
 
   // We shouldn't see [lost] anywhere in the string table after dropping.
   EXPECT_THAT(profile.string_table(), Not(Contains("[lost]")));
+}
+
+TEST_F(PerfDataConverterTest, ClampsExcessiveLostEvents) {
+  PerfDataProto perf_data_proto;
+  perf_data_proto.add_file_attrs()->mutable_attr()->set_sample_period(1000003);
+
+  auto* lost_event = perf_data_proto.add_events()->mutable_lost_event();
+  lost_event->set_lost(std::numeric_limits<uint64_t>::max());
+  lost_event->mutable_sample_info()->set_pid(100);
+  lost_event->mutable_sample_info()->set_tid(100);
+
+  ProcessProfiles pps = PerfDataProtoToProfiles(&perf_data_proto);
+  ASSERT_THAT(pps, testing::SizeIs(1));
+  const auto& profile = pps[0]->data;
+  ASSERT_THAT(profile.mapping(), testing::SizeIs(2));
+  EXPECT_EQ("[lost]", profile.string_table(profile.mapping(1).filename()));
+  ASSERT_THAT(profile.sample(), testing::SizeIs(1));
+  EXPECT_EQ(1048576, profile.sample(0).value(0));
+  // (1 << 20) * 1000003
+  EXPECT_EQ(1048576LL * 1000003LL, profile.sample(0).value(1));
 }
 
 TEST_F(PerfDataConverterTest, GroupsByComm) {

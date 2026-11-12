@@ -8,6 +8,7 @@
 #include "src/perf_data_handler.h"
 
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -715,6 +716,73 @@ TEST(PerfDataHandlerTest, AppliesValidKernelPgoffFixup) {
   EXPECT_EQ(0xffffffff81001000ULL, mappings[1]->limit);
 }
 
+namespace {
+
+class CountingLostHandler : public PerfDataHandler {
+ public:
+  bool Sample(const SampleContext& sample) override {
+    ++samples_;
+    if (sample.lost) {
+      ++lost_samples_;
+    }
+    return true;
+  }
+  void Comm(const CommContext& comm) override {}
+  void MMap(const MMapContext& mmap) override {}
+
+  uint64_t samples() const { return samples_; }
+  uint64_t lost_samples() const { return lost_samples_; }
+
+ private:
+  uint64_t samples_ = 0;
+  uint64_t lost_samples_ = 0;
+};
+
+}  // namespace
+
+TEST(PerfDataHandlerTest, ClampsExcessiveLostEventCount) {
+  quipper::PerfDataProto proto;
+  proto.add_file_attrs()->add_ids(1);
+
+  auto* lost_event = proto.add_events()->mutable_lost_event();
+  lost_event->set_id(1);
+  lost_event->mutable_sample_info()->set_pid(100);
+  lost_event->mutable_sample_info()->set_tid(100);
+  lost_event->set_lost(1ULL << 62);
+
+  CountingLostHandler handler;
+  PerfDataHandler::Process(proto, &handler);
+
+  EXPECT_EQ(handler.samples(), 1048576);
+  EXPECT_EQ(handler.lost_samples(), 1048576);
+}
+
+TEST(PerfDataHandlerTest, CapsLostSamplesAcrossMultipleEvents) {
+  quipper::PerfDataProto proto;
+  proto.add_file_attrs()->add_ids(1);
+  proto.add_file_attrs();
+  proto.mutable_string_metadata()->mutable_perf_version()->set_value("6.1.0");
+
+  auto* unknown = proto.add_events()->mutable_lost_samples_event();
+  unknown->mutable_sample_info()->set_id(99);
+  unknown->mutable_sample_info()->set_pid(100);
+  unknown->mutable_sample_info()->set_tid(100);
+  unknown->set_num_lost(std::numeric_limits<uint64_t>::max());
+
+  for (int i = 0; i < 2; ++i) {
+    auto* ev = proto.add_events()->mutable_lost_samples_event();
+    ev->mutable_sample_info()->set_id(1);
+    ev->mutable_sample_info()->set_pid(100);
+    ev->mutable_sample_info()->set_tid(100);
+    ev->set_num_lost(1ULL << 20);
+  }
+
+  CountingLostHandler handler;
+  PerfDataHandler::Process(proto, &handler);
+
+  EXPECT_EQ(handler.samples(), 1048576);
+  EXPECT_EQ(handler.lost_samples(), 1048576);
+}
 }  // namespace perftools
 
 int main(int argc, char** argv) {
