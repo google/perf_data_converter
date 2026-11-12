@@ -44,6 +44,8 @@ static constexpr char kKernelPrefix[] = "[kernel.kallsyms]";
 // PID value used by perf for synthesized mmap records for the kernel binary
 // and *.ko modules.
 static constexpr uint32_t kKernelPid = std::numeric_limits<uint32_t>::max();
+// Maximum total number of lost samples synthesized per PerfDataProto.
+static constexpr uint64_t kMaxSynthesizedLostSamples = 1ULL << 20;
 
 bool HasPrefixString(const std::string& s, const char* substr) {
   const size_t substr_len = strlen(substr);
@@ -352,6 +354,9 @@ class Normalizer {
 
     int64_t no_event_errors = 0;
   } stat_;
+
+  uint64_t remaining_lost_samples_ = kMaxSynthesizedLostSamples;
+  bool logged_lost_clamp_warning_ = false;
 };
 
 void Normalizer::UpdateMapsWithForkEvent(
@@ -628,8 +633,6 @@ void Normalizer::HandleLost(
       return;
     }
     num_lost = event_proto.lost_samples_event().num_lost();
-    stat_.samples += num_lost;
-    stat_.missing_main_mmap += num_lost;
     sample.set_id(event_proto.lost_samples_event().sample_info().id());
     sample.set_pid(event_proto.lost_samples_event().sample_info().pid());
     sample.set_tid(event_proto.lost_samples_event().sample_info().tid());
@@ -639,8 +642,6 @@ void Normalizer::HandleLost(
       return;
     }
     num_lost = event_proto.lost_event().lost();
-    stat_.samples += num_lost;
-    stat_.missing_main_mmap += num_lost;
     sample.set_id(event_proto.lost_event().id());
     sample.set_pid(event_proto.lost_event().sample_info().pid());
     sample.set_tid(event_proto.lost_event().sample_info().tid());
@@ -651,6 +652,22 @@ void Normalizer::HandleLost(
     ++stat_.no_event_errors;
     return;
   }
+
+  if (num_lost > remaining_lost_samples_) {
+    if (!logged_lost_clamp_warning_) {
+      LOG(WARNING) << "Clamping lost sample count " << num_lost
+                   << " to remaining budget " << remaining_lost_samples_;
+      logged_lost_clamp_warning_ = true;
+    }
+    num_lost = remaining_lost_samples_;
+  }
+  remaining_lost_samples_ -= num_lost;
+  if (num_lost == 0) {
+    return;
+  }
+
+  stat_.samples += num_lost;
+  stat_.missing_main_mmap += num_lost;
 
   // Use a special address and associated mapping for synthesized lost
   // samples, so we can differentiate them from actual unmapped samples, see
