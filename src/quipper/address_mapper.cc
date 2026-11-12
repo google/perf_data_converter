@@ -66,7 +66,10 @@ bool AddressMapper::MapWithIDInternal(uint64_t real_addr, uint64_t size,
   if (map_iter_start != real_addr_to_mapped_range_.begin()) --map_iter_start;
   // lower_bound returns the first range with starting addr beyond the end of
   // the new mapping range.
-  auto map_iter_end = real_addr_to_mapped_range_.lower_bound(real_addr + size);
+  auto map_iter_end =
+      (real_addr > UINT64_MAX - size)
+          ? real_addr_to_mapped_range_.end()
+          : real_addr_to_mapped_range_.lower_bound(real_addr + size);
 
   std::vector<MappingList::iterator> mappings_to_delete;
   MappingList::iterator old_range_iter = mappings_.end();

@@ -326,6 +326,29 @@ TEST_F(AddressMapperTest, EndOfMemory) {
   TestMappedRange(kEndRegion, 0);
 }
 
+// Test a mapping at the end of memory space when other mappings already exist.
+TEST_F(AddressMapperTest, EndOfMemoryWithExistingMappings) {
+  uint64_t size_mapped = 0;
+  for (const Range& range : kMapRanges) {
+    ASSERT_TRUE(MapRange(range, false, false));
+    size_mapped += range.size;
+  }
+
+  // A region inside the end-of-memory range that should be detected as an
+  // overlap and replaced when remove_old_mappings is true.
+  const Range kOverlappingEndRegion(0xffffffff80000000, 0x1000, 0x1111, 0);
+  ASSERT_TRUE(MapRange(kOverlappingEndRegion, false, false));
+  EXPECT_EQ(arraysize(kMapRanges) + 1,
+            AddressMapperTestPeer::GetNumMappedRanges(*mapper_));
+
+  const Range kEndRegion(0xffffffff00000000, 0x100000000, 0x3456, 0);
+  EXPECT_FALSE(MapRange(kEndRegion, false, false));
+  ASSERT_TRUE(MapRange(kEndRegion, true, false));
+  EXPECT_EQ(arraysize(kMapRanges) + 1,
+            AddressMapperTestPeer::GetNumMappedRanges(*mapper_));
+  TestMappedRange(kEndRegion, size_mapped);
+}
+
 // Test mapping of an out-of-bounds mapping.
 TEST_F(AddressMapperTest, OutOfBounds) {
   // A region toward the end of address space that overruns the end of the
