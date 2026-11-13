@@ -1009,15 +1009,17 @@ ProcessProfiles RawPerfDataToProfiles(
   // Use PerfParser to modify reader's events to have magic done to them such
   // as hugepage deduction and sorting events based on time, if timestamps are
   // present.
-  quipper::PerfParserOptions opts;
-  opts.sort_events_by_time = true;
-  opts.deduce_huge_page_mappings = true;
-  opts.combine_mappings = true;
-  opts.allow_unaligned_jit_mappings = options & kAllowUnalignedJitMappings;
-  quipper::PerfParser parser(&reader, opts);
-  if (!parser.ParseRawEvents()) {
-    LOG(ERROR) << "Could not parse perf events.";
-    return ProcessProfiles();
+  {
+    quipper::PerfParserOptions opts;
+    opts.sort_events_by_time = true;
+    opts.deduce_huge_page_mappings = true;
+    opts.combine_mappings = true;
+    opts.allow_unaligned_jit_mappings = options & kAllowUnalignedJitMappings;
+    quipper::PerfParser parser(&reader, opts);
+    if (!parser.ParseRawEvents()) {
+      LOG(ERROR) << "Could not parse perf events.";
+      return ProcessProfiles();
+    }
   }
 
   return PerfDataProtoToProfiles(&reader.proto(), sample_labels, options,
