@@ -96,8 +96,12 @@ std::unordered_map<uint32_t, uint32_t> TidToPidMapping(
 // mappings, call chains, branch stacks etc.).
 class Normalizer {
  public:
-  Normalizer(const PerfDataProto& perf_proto, PerfDataHandler* handler)
-      : perf_proto_(perf_proto), handler_(handler) {
+  Normalizer(const PerfDataProto& perf_proto, PerfDataHandler* handler,
+             const PerfDataHandler::ProcessOptions& options)
+      : perf_proto_(perf_proto),
+        handler_(handler),
+        max_cloned_mmap_entries_(options.max_cloned_mmap_entries),
+        max_total_cloned_mmap_entries_(options.max_total_cloned_mmap_entries) {
     for (const auto& build_id : perf_proto_.build_ids()) {
       const std::string& bytes = build_id.build_id_hash();
       std::stringstream hex;
@@ -213,6 +217,15 @@ class Normalizer {
   void UpdateMapsWithMMapEvent(const quipper::PerfDataProto_MMapEvent* mmap);
 
   void UpdateMapsWithForkEvent(const quipper::PerfDataProto_ForkEvent& fork);
+
+  // Returns an unshared MMapIntervalMap for |pid|, performing copy-on-write
+  // when the map is shared across forked processes. If either the live or
+  // cumulative clone budget is exhausted, an inherited (child) |pid| receives a
+  // fresh empty map, whereas the owning (parent) |pid| moves the entries out of
+  // the shared TrackedMMap--preserving the owner's mappings while emptying the
+  // shared map for any forked children that have not mapped anything yet (note
+  // that the one-time warning names only the writing |pid|).
+  MMapIntervalMap* GetMutableMMapIntervalMap(uint32_t pid);
   void LogStats();
 
   // Handles the sample_event in event_proto (wrapped in the sample context) and
@@ -260,6 +273,8 @@ class Normalizer {
 
   const quipper::PerfDataProto& perf_proto_;
   PerfDataHandler* handler_;  // unowned.
+  const uint64_t max_cloned_mmap_entries_;
+  const uint64_t max_total_cloned_mmap_entries_;
 
   // Mapping we have allocated.
   std::vector<std::unique_ptr<PerfDataHandler::Mapping>> owned_mappings_;
@@ -297,8 +312,40 @@ class Normalizer {
   // pid_to_comm_event maps a pid to the corresponding comm event.
   PidToCommMap pid_to_comm_event_;
 
-  // pid_to_mmaps maps a pid to all mmap events that correspond to that pid.
-  std::unordered_map<uint32_t, std::unique_ptr<MMapIntervalMap>> pid_to_mmaps_;
+  struct TrackedMMap {
+    MMapIntervalMap map;
+    uint64_t& live_cloned_entries;
+    uint64_t accounted_entries;
+
+    explicit TrackedMMap(uint64_t& counter)
+        : live_cloned_entries(counter), accounted_entries(0) {}
+    TrackedMMap(const MMapIntervalMap& src, uint64_t& counter, uint64_t count)
+        : map(src), live_cloned_entries(counter), accounted_entries(count) {
+      live_cloned_entries += accounted_entries;
+    }
+    TrackedMMap(TrackedMMap&& other)
+        : map(std::move(other.map)),
+          live_cloned_entries(other.live_cloned_entries),
+          accounted_entries(other.accounted_entries) {
+      other.map.Clear();
+      other.accounted_entries = 0;
+    }
+    TrackedMMap(const TrackedMMap&) = delete;
+    TrackedMMap& operator=(const TrackedMMap&) = delete;
+    ~TrackedMMap() { live_cloned_entries -= accounted_entries; }
+  };
+
+  struct PidMMapEntry {
+    std::shared_ptr<TrackedMMap> mmaps;
+    bool inherited = false;
+  };
+
+  uint64_t live_cloned_mmap_entries_ = 0;
+  uint64_t total_cloned_mmap_entries_ = 0;
+  bool warned_mmap_clone_limit_ = false;
+  // Declared after |live_cloned_mmap_entries_| so ~TrackedMMap() decrements a
+  // live counter when |pid_to_mmaps_| is destroyed.
+  std::unordered_map<uint32_t, PidMMapEntry> pid_to_mmaps_;
 
   // pid_to_executable_mmap maps a pid to mmap that most likely contains the
   // filename of the main executable for that pid.
@@ -365,10 +412,10 @@ void Normalizer::UpdateMapsWithForkEvent(
     // Don't care about threads.
     return;
   }
-  const auto& it = pid_to_mmaps_.find(fork.ppid());
+  auto it = pid_to_mmaps_.find(fork.ppid());
   if (it != pid_to_mmaps_.end()) {
-    pid_to_mmaps_[fork.pid()] =
-        std::unique_ptr<MMapIntervalMap>(new MMapIntervalMap(*it->second));
+    std::shared_ptr<TrackedMMap> parent_mmaps = it->second.mmaps;
+    pid_to_mmaps_[fork.pid()] = PidMMapEntry{std::move(parent_mmaps), true};
   }
   auto comm_it = pid_to_comm_event_.find(fork.ppid());
   if (comm_it != pid_to_comm_event_.end()) {
@@ -378,6 +425,47 @@ void Normalizer::UpdateMapsWithForkEvent(
   if (exec_mmap_it != pid_to_executable_mmap_.end()) {
     pid_to_executable_mmap_[fork.pid()] = exec_mmap_it->second;
   }
+}
+
+Normalizer::MMapIntervalMap* Normalizer::GetMutableMMapIntervalMap(
+    uint32_t pid) {
+  PidMMapEntry& entry = pid_to_mmaps_[pid];
+  if (!entry.mmaps) {
+    entry.mmaps = std::make_shared<TrackedMMap>(live_cloned_mmap_entries_);
+    entry.inherited = false;
+  } else if (entry.mmaps.use_count() > 1) {
+    const uint64_t entries_to_clone = entry.mmaps->map.Size();
+    if (entries_to_clone <=
+            max_cloned_mmap_entries_ - live_cloned_mmap_entries_ &&
+        entries_to_clone <=
+            max_total_cloned_mmap_entries_ - total_cloned_mmap_entries_) {
+      total_cloned_mmap_entries_ += entries_to_clone;
+      entry.mmaps = std::make_shared<TrackedMMap>(
+          entry.mmaps->map, live_cloned_mmap_entries_, entries_to_clone);
+      entry.inherited = false;
+    } else {
+      if (!warned_mmap_clone_limit_) {
+        warned_mmap_clone_limit_ = true;
+        LOG(WARNING) << "Exceeded mmap CoW clone limit (live: "
+                     << live_cloned_mmap_entries_ << "/"
+                     << max_cloned_mmap_entries_
+                     << ", total: " << total_cloned_mmap_entries_ << "/"
+                     << max_total_cloned_mmap_entries_ << " entries) on pid "
+                     << pid;
+      }
+      if (entry.inherited) {
+        entry.mmaps = std::make_shared<TrackedMMap>(live_cloned_mmap_entries_);
+        entry.inherited = false;
+      } else {
+        // Reclaim the owning pid's mappings in O(1); this empties the shared
+        // TrackedMMap for any forked children still sharing it.
+        entry.mmaps = std::make_shared<TrackedMMap>(std::move(*entry.mmaps));
+      }
+    }
+  } else {
+    entry.inherited = false;
+  }
+  return &entry.mmaps->map;
 }
 
 static constexpr char kLostMappingFilename[] = "[lost]";
@@ -437,6 +525,10 @@ void Normalizer::Normalize() {
           // exec() happened, (3) no mmap event for this pid has been found,
           // meaning this is the first comm event after an exec().
           pid_to_executable_mmap_.erase(event_proto.comm_event().pid());
+          if (event_proto.header().misc() &
+              quipper::PERF_RECORD_MISC_COMM_EXEC) {
+            pid_to_mmaps_.erase(event_proto.comm_event().pid());
+          }
           // is_exec is true if the comm event happened due to exec(), this flag
           // is passed to perf_data_converter and used to modify PerPidInfo.
           comm_context.is_exec = true;
@@ -799,16 +891,6 @@ void Normalizer::UpdateMapsWithMMapEvent(
     LOG(WARNING) << "bogus mapping: " << mmap->filename();
     return;
   }
-  uint32_t pid = mmap->pid();
-  MMapIntervalMap* interval_map = nullptr;
-  const auto& it = pid_to_mmaps_.find(pid);
-  if (it == pid_to_mmaps_.end()) {
-    interval_map = new MMapIntervalMap;
-    pid_to_mmaps_[pid] = std::unique_ptr<MMapIntervalMap>(interval_map);
-  } else {
-    interval_map = it->second.get();
-  }
-
   uint64_t start = mmap->start();
   uint64_t limit = start + mmap->len();
   if (start <= (static_cast<uint64_t>(1) << 63) &&
@@ -828,6 +910,9 @@ void Normalizer::UpdateMapsWithMMapEvent(
       return;
     }
   }
+  uint32_t pid = mmap->pid();
+  MMapIntervalMap* interval_map = GetMutableMMapIntervalMap(pid);
+
   PerfDataHandler::Mapping* mapping = new PerfDataHandler::Mapping(
       mmap->filename(), GetBuildId(mmap), start, limit, mmap->pgoff(),
       mmap->filename_md5_prefix());
@@ -892,10 +977,8 @@ const PerfDataHandler::Mapping* Normalizer::TryLookupInPid(uint32_t pid,
     VLOG(2) << "No mmaps for pid " << pid;
     return nullptr;
   }
-  MMapIntervalMap* mmaps = it->second.get();
-
   const PerfDataHandler::Mapping* mapping = nullptr;
-  mmaps->Lookup(ip, &mapping);
+  it->second.mmaps->map.Lookup(ip, &mapping);
   return mapping;
 }
 
@@ -1045,9 +1128,10 @@ bool IsVersionedSharedObject(const std::string& path) {
 PerfDataHandler::PerfDataHandler() {}
 
 void PerfDataHandler::Process(const quipper::PerfDataProto& perf_proto,
-                              PerfDataHandler* handler) {
-  Normalizer Normalizer(perf_proto, handler);
-  return Normalizer.Normalize();
+                              PerfDataHandler* handler,
+                              const ProcessOptions& options) {
+  Normalizer normalizer(perf_proto, handler, options);
+  normalizer.Normalize();
 }
 
 std::string PerfDataHandler::NameOrMd5Prefix(std::string name,

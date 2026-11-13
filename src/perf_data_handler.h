@@ -8,6 +8,7 @@
 #ifndef PERFTOOLS_PERF_DATA_HANDLER_H_
 #define PERFTOOLS_PERF_DATA_HANDLER_H_
 
+#include <cstdint>
 #include <unordered_map>
 #include <vector>
 
@@ -188,10 +189,25 @@ class PerfDataHandler {
   PerfDataHandler(const PerfDataHandler&) = delete;
   PerfDataHandler& operator=(const PerfDataHandler&) = delete;
 
+  struct ProcessOptions {
+    ProcessOptions()
+        : max_cloned_mmap_entries(1ULL << 25),
+          max_total_cloned_mmap_entries(1ULL << 28) {}
+
+    // Maximum live MMapIntervalMap entries cloned across copy-on-write
+    // splits in a single Process() call (~1 GiB at ~32 bytes per entry).
+    uint64_t max_cloned_mmap_entries;
+    // Maximum cumulative MMapIntervalMap entries cloned across all
+    // copy-on-write splits in a single Process() call, bounding total copy
+    // work when earlier clones are freed by exec or PID reuse.
+    uint64_t max_total_cloned_mmap_entries;
+  };
+
   // Process initiates processing of perf_proto.  handler.Sample will
   // be called for every event in the profile.
   static void Process(const quipper::PerfDataProto& perf_proto,
-                      PerfDataHandler* handler);
+                      PerfDataHandler* handler,
+                      const ProcessOptions& options = ProcessOptions());
 
   // Returns name string if it's non empty or hex string of md5_prefix.
   static std::string NameOrMd5Prefix(std::string name, uint64_t md5_prefix);

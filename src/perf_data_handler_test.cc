@@ -637,12 +637,32 @@ void AddMMapEvent(quipper::PerfDataProto* proto, const std::string& filename,
   mmap->set_pgoff(pgoff);
 }
 
+void AddForkEvent(quipper::PerfDataProto* proto, uint32_t ppid, uint32_t pid) {
+  auto* fork_event = proto->add_events()->mutable_fork_event();
+  fork_event->set_ppid(ppid);
+  fork_event->set_ptid(ppid);
+  fork_event->set_pid(pid);
+  fork_event->set_tid(pid);
+}
+
 void AddSampleEvent(quipper::PerfDataProto* proto, uint64_t addr,
                     uint32_t pid = 100) {
   auto* sample = proto->add_events()->mutable_sample_event();
   sample->set_pid(pid);
   sample->set_tid(pid);
   sample->set_addr(addr);
+}
+
+void AddCommEvent(quipper::PerfDataProto* proto, uint32_t pid,
+                  const std::string& comm, bool is_exec) {
+  auto* event = proto->add_events();
+  if (is_exec) {
+    event->mutable_header()->set_misc(quipper::PERF_RECORD_MISC_COMM_EXEC);
+  }
+  auto* comm_event = event->mutable_comm_event();
+  comm_event->set_pid(pid);
+  comm_event->set_tid(pid);
+  comm_event->set_comm(comm);
 }
 
 }  // namespace
@@ -782,6 +802,466 @@ TEST(PerfDataHandlerTest, CapsLostSamplesAcrossMultipleEvents) {
 
   EXPECT_EQ(handler.samples(), 1048576);
   EXPECT_EQ(handler.lost_samples(), 1048576);
+}
+
+TEST(PerfDataHandlerTest, ForkInheritsParentMappingsAndIsolatesCowMutations) {
+  quipper::PerfDataProto proto;
+  proto.add_file_attrs()->add_ids(0);
+
+  // Parent maps region A and forks child.
+  AddMMapEvent(&proto, "/lib/a.so", /*start=*/0x1000, /*len=*/0x1000,
+               /*pgoff=*/0, /*pid=*/100);
+  AddForkEvent(&proto, /*ppid=*/100, /*pid=*/200);
+  // Sample 0: child sees inherited region A before any mutation.
+  AddSampleEvent(&proto, /*addr=*/0x1100, /*pid=*/200);
+
+  // Child overwrites region A with B; parent adds region C.
+  AddMMapEvent(&proto, "/lib/b.so", /*start=*/0x1000, /*len=*/0x1000,
+               /*pgoff=*/0, /*pid=*/200);
+  AddMMapEvent(&proto, "/lib/c.so", /*start=*/0x3000, /*len=*/0x1000,
+               /*pgoff=*/0, /*pid=*/100);
+
+  // Samples 1..2: child sees B at 0x1100 and nothing at parent's C (0x3100).
+  AddSampleEvent(&proto, /*addr=*/0x1100, /*pid=*/200);
+  AddSampleEvent(&proto, /*addr=*/0x3100, /*pid=*/200);
+  // Samples 3..4: parent still sees original A at 0x1100 and C at 0x3100.
+  AddSampleEvent(&proto, /*addr=*/0x1100, /*pid=*/100);
+  AddSampleEvent(&proto, /*addr=*/0x3100, /*pid=*/100);
+
+  TestPerfDataHandler handler({}, {});
+  PerfDataHandler::Process(proto, &handler);
+
+  const auto& mappings = handler.SeenAddrMappings();
+  ASSERT_EQ(mappings.size(), 5);
+  ASSERT_NE(mappings[0], nullptr);
+  EXPECT_EQ(mappings[0]->filename, "/lib/a.so");
+  ASSERT_NE(mappings[1], nullptr);
+  EXPECT_EQ(mappings[1]->filename, "/lib/b.so");
+  EXPECT_EQ(mappings[2], nullptr);
+  ASSERT_NE(mappings[3], nullptr);
+  EXPECT_EQ(mappings[3]->filename, "/lib/a.so");
+  ASSERT_NE(mappings[4], nullptr);
+  EXPECT_EQ(mappings[4]->filename, "/lib/c.so");
+}
+
+TEST(PerfDataHandlerTest,
+     ManyForkEventsShareParentMappingsWithoutQuadraticCopy) {
+  quipper::PerfDataProto proto;
+  proto.add_file_attrs()->add_ids(0);
+
+  constexpr int kNumMappings = 10000;
+  constexpr int kNumForks = 10000;
+  constexpr uint32_t kParentPid = 100;
+  constexpr uint64_t kPageSize = 0x1000;
+  for (int i = 0; i < kNumMappings; ++i) {
+    AddMMapEvent(&proto, "/lib/m" + std::to_string(i),
+                 static_cast<uint64_t>(i) * kPageSize, kPageSize,
+                 /*pgoff=*/0, kParentPid);
+  }
+  for (int i = 0; i < kNumForks; ++i) {
+    AddForkEvent(&proto, kParentPid, kParentPid + 1 + i);
+  }
+  // Last child pid is 100 + 1 + 9999 = 10100; sample mapping 5000.
+  constexpr uint32_t kLastChildPid = kParentPid + kNumForks;
+  constexpr uint64_t kTargetIndex = 5000;
+  AddSampleEvent(&proto, kTargetIndex * kPageSize + 0x100, kLastChildPid);
+
+  TestPerfDataHandler handler({}, {});
+  PerfDataHandler::Process(proto, &handler);
+
+  const auto& mappings = handler.SeenAddrMappings();
+  ASSERT_EQ(mappings.size(), 1);
+  ASSERT_NE(mappings[0], nullptr);
+  // 5000 * 0x1000 = 0x1388000; 5001 * 0x1000 = 0x1389000.
+  EXPECT_EQ(mappings[0]->filename, "/lib/m5000");
+  EXPECT_EQ(mappings[0]->start, kTargetIndex * kPageSize);
+  EXPECT_EQ(mappings[0]->limit, (kTargetIndex + 1) * kPageSize);
+}
+
+TEST(PerfDataHandlerTest, ForkMMapCloneBudgetCapsRepeatedCowClones) {
+  quipper::PerfDataProto proto;
+  proto.add_file_attrs()->add_ids(0);
+
+  constexpr uint32_t kParentPid = 100;
+  constexpr uint32_t kUnmutatedChildPid = 101;
+  constexpr int kParentMappings = 64;
+  constexpr uint64_t kPageSize = 0x1000;
+  for (int i = 1; i <= kParentMappings; ++i) {
+    AddMMapEvent(&proto, "/lib/parent.so", static_cast<uint64_t>(i) * kPageSize,
+                 kPageSize, /*pgoff=*/0, kParentPid);
+  }
+  AddForkEvent(&proto, kParentPid, kUnmutatedChildPid);
+
+  constexpr int kMutatingChildren = 20;
+  constexpr uint32_t kChildBasePid = 200;
+  constexpr uint64_t kChildAddrBase = 0x10000000;
+  for (int i = 0; i < kMutatingChildren; ++i) {
+    const uint32_t child_pid = kChildBasePid + i;
+    AddForkEvent(&proto, kParentPid, child_pid);
+    AddMMapEvent(&proto, "/lib/child_" + std::to_string(i),
+                 kChildAddrBase + static_cast<uint64_t>(i) * kPageSize,
+                 kPageSize, /*pgoff=*/0, child_pid);
+  }
+
+  // Budget is 1,024 live cloned entries. First 16 children clone
+  // 16 * 64 = 1,024 <= 1,024 entries (pid 200 is i=0, pid 215 is i=15).
+  constexpr uint64_t kParentSampleAddr = 0x1100;
+  AddSampleEvent(&proto, kParentSampleAddr, /*pid=*/200);
+  AddSampleEvent(&proto, kChildAddrBase + 0x100, /*pid=*/200);
+  AddSampleEvent(&proto, kParentSampleAddr, /*pid=*/215);
+
+  // Child 216 (i=16) would reach 17 * 64 = 1,088 > 1,024, so it drops
+  // inherited parent mappings and keeps only its own new mapping.
+  constexpr int kOverBudgetIndex = 16;
+  constexpr uint32_t kOverBudgetPid = kChildBasePid + kOverBudgetIndex;
+  AddSampleEvent(&proto, kParentSampleAddr, kOverBudgetPid);
+  AddSampleEvent(&proto, kChildAddrBase + kOverBudgetIndex * kPageSize + 0x100,
+                 kOverBudgetPid);
+
+  // Unmutated sibling (pid=101) and parent (pid=100) keep shared mappings.
+  AddSampleEvent(&proto, kParentSampleAddr, kUnmutatedChildPid);
+  AddSampleEvent(&proto, kParentSampleAddr, kParentPid);
+
+  TestPerfDataHandler handler({}, {});
+  PerfDataHandler::ProcessOptions options;
+  options.max_cloned_mmap_entries = 1024;
+  PerfDataHandler::Process(proto, &handler, options);
+
+  const auto& mappings = handler.SeenAddrMappings();
+  ASSERT_EQ(mappings.size(), 7);
+  // Child 200 (within budget): inherited parent + own new mapping.
+  ASSERT_NE(mappings[0], nullptr);
+  EXPECT_EQ(mappings[0]->filename, "/lib/parent.so");
+  ASSERT_NE(mappings[1], nullptr);
+  EXPECT_EQ(mappings[1]->filename, "/lib/child_0");
+  // Child 215 (last within budget): inherited parent mapping intact.
+  ASSERT_NE(mappings[2], nullptr);
+  EXPECT_EQ(mappings[2]->filename, "/lib/parent.so");
+  // Child 216 (over budget): dropped parent mapping, kept own new mapping.
+  EXPECT_EQ(mappings[3], nullptr);
+  ASSERT_NE(mappings[4], nullptr);
+  EXPECT_EQ(mappings[4]->filename, "/lib/child_16");
+  // Unmutated sibling and parent remain intact.
+  ASSERT_NE(mappings[5], nullptr);
+  EXPECT_EQ(mappings[5]->filename, "/lib/parent.so");
+  ASSERT_NE(mappings[6], nullptr);
+  EXPECT_EQ(mappings[6]->filename, "/lib/parent.so");
+}
+
+TEST(PerfDataHandlerTest,
+     BogusMMapEventsOnForkedChildPreserveSharedMappingsAndCowBudget) {
+  quipper::PerfDataProto proto;
+  proto.add_file_attrs()->add_ids(0);
+
+  constexpr uint32_t kParentPid = 100;
+  constexpr uint32_t kBogusChildPid = 101;
+  constexpr uint32_t kPostExhaustionChildPid = 1000;
+  constexpr int kParentMappings = 64;
+  constexpr uint64_t kPageSize = 0x1000;
+  for (int i = 1; i <= kParentMappings; ++i) {
+    AddMMapEvent(&proto, "/lib/parent.so", static_cast<uint64_t>(i) * kPageSize,
+                 kPageSize, /*pgoff=*/0, kParentPid);
+  }
+
+  // Bogus MMapEvents (len == 0, start + len overflow, and inverted kernel
+  // pgoff fix-up) on a forked child must return before CoW cloning.
+  AddForkEvent(&proto, kParentPid, kBogusChildPid);
+  AddMMapEvent(&proto, "/lib/zero_len", 0x10000000, /*len=*/0, /*pgoff=*/0,
+               kBogusChildPid);
+  AddMMapEvent(&proto, "/lib/overflow", 0xfffffffffffff000ULL, 0x2000,
+               /*pgoff=*/0, kBogusChildPid);
+  AddMMapEvent(&proto, "[kernel.kallsyms]", 0x7fffffffffffe000ULL, 0x4000,
+               0xfffffffffffff000ULL, kBogusChildPid);
+
+  // 16 mutating children clone 16 * 64 = 1,024 <= 1,024 entries. If
+  // kBogusChildPid had cloned 64 entries, child 16 (pid 215) would reach
+  // 17 * 64 = 1,088 > 1,024 and lose parent mappings. Child 17 (pid 216)
+  // reaches 17 * 64 = 1,088 > 1,024 and exhausts the budget.
+  constexpr int kMutatingChildren = 17;
+  constexpr uint32_t kChildBasePid = 200;
+  constexpr uint64_t kChildAddrBase = 0x10000000;
+  for (int i = 0; i < kMutatingChildren; ++i) {
+    const uint32_t child_pid = kChildBasePid + i;
+    AddForkEvent(&proto, kParentPid, child_pid);
+    AddMMapEvent(&proto, "/lib/child_" + std::to_string(i),
+                 kChildAddrBase + static_cast<uint64_t>(i) * kPageSize,
+                 kPageSize, /*pgoff=*/0, child_pid);
+  }
+
+  // After budget exhaustion, an inverted kernel pgoff MMapEvent on a forked
+  // child must still preserve its inherited parent mappings.
+  AddForkEvent(&proto, kParentPid, kPostExhaustionChildPid);
+  AddMMapEvent(&proto, "[kernel.kallsyms]", 0x7fffffffffffe000ULL, 0x4000,
+               0xfffffffffffff000ULL, kPostExhaustionChildPid);
+
+  constexpr uint64_t kParentSampleAddr = 0x1100;
+  AddSampleEvent(&proto, kParentSampleAddr, kBogusChildPid);
+  AddSampleEvent(&proto, kParentSampleAddr, /*pid=*/215);
+  AddSampleEvent(&proto, kParentSampleAddr, /*pid=*/216);
+  AddSampleEvent(&proto, kParentSampleAddr, kPostExhaustionChildPid);
+
+  TestPerfDataHandler handler({}, {});
+  PerfDataHandler::ProcessOptions options;
+  options.max_cloned_mmap_entries = 1024;
+  PerfDataHandler::Process(proto, &handler, options);
+
+  const auto& mappings = handler.SeenAddrMappings();
+  ASSERT_EQ(mappings.size(), 4);
+  ASSERT_NE(mappings[0], nullptr);
+  EXPECT_EQ(mappings[0]->filename, "/lib/parent.so");
+  ASSERT_NE(mappings[1], nullptr);
+  EXPECT_EQ(mappings[1]->filename, "/lib/parent.so");
+  EXPECT_EQ(mappings[2], nullptr);
+  ASSERT_NE(mappings[3], nullptr);
+  EXPECT_EQ(mappings[3]->filename, "/lib/parent.so");
+}
+
+TEST(PerfDataHandlerTest,
+     ParentKeepsMappingsOnPostForkMMapAfterCloneBudgetExhausted) {
+  quipper::PerfDataProto proto;
+  proto.add_file_attrs()->add_ids(0);
+
+  constexpr uint32_t kParentPid = 100;
+  constexpr uint32_t kLateChildPid = 800;
+  constexpr int kParentMappings = 64;
+  constexpr uint64_t kPageSize = 0x1000;
+  for (int i = 1; i <= kParentMappings; ++i) {
+    AddMMapEvent(&proto, "/lib/parent.so", static_cast<uint64_t>(i) * kPageSize,
+                 kPageSize, /*pgoff=*/0, kParentPid);
+  }
+
+  // 16 mutating children consume 16 * 64 = 1,024 == 1,024 live entries,
+  // leaving 0 clone budget remaining.
+  constexpr int kMutatingChildren = 16;
+  constexpr uint32_t kChildBasePid = 200;
+  constexpr uint64_t kChildAddrBase = 0x10000000;
+  for (int i = 0; i < kMutatingChildren; ++i) {
+    const uint32_t child_pid = kChildBasePid + i;
+    AddForkEvent(&proto, kParentPid, child_pid);
+    AddMMapEvent(&proto, "/lib/child_" + std::to_string(i),
+                 kChildAddrBase + static_cast<uint64_t>(i) * kPageSize,
+                 kPageSize, /*pgoff=*/0, child_pid);
+  }
+
+  // Parent forks kLateChildPid while budget is exhausted (use_count() == 2).
+  AddForkEvent(&proto, kParentPid, kLateChildPid);
+  constexpr uint64_t kParentSampleAddr = 0x1100;
+  AddSampleEvent(&proto, kParentSampleAddr, kLateChildPid);
+
+  // Parent maps an extra library after fork; moving the shared TrackedMMap
+  // preserves the parent's pre-fork mappings in O(1) while emptying the
+  // shared map for kLateChildPid (and without leaking the new mapping).
+  constexpr uint64_t kParentExtraAddr = 0x20000000;
+  AddMMapEvent(&proto, "/lib/parent_extra.so", kParentExtraAddr, kPageSize,
+               /*pgoff=*/0, kParentPid);
+  AddSampleEvent(&proto, kParentSampleAddr, kParentPid);
+  AddSampleEvent(&proto, kParentExtraAddr + 0x100, kParentPid);
+  AddSampleEvent(&proto, kParentSampleAddr, kLateChildPid);
+  AddSampleEvent(&proto, kParentExtraAddr + 0x100, kLateChildPid);
+
+  TestPerfDataHandler handler({}, {});
+  PerfDataHandler::ProcessOptions options;
+  options.max_cloned_mmap_entries = 1024;
+  PerfDataHandler::Process(proto, &handler, options);
+
+  const auto& mappings = handler.SeenAddrMappings();
+  ASSERT_EQ(mappings.size(), 5);
+  ASSERT_NE(mappings[0], nullptr);
+  EXPECT_EQ(mappings[0]->filename, "/lib/parent.so");
+  ASSERT_NE(mappings[1], nullptr);
+  EXPECT_EQ(mappings[1]->filename, "/lib/parent.so");
+  ASSERT_NE(mappings[2], nullptr);
+  EXPECT_EQ(mappings[2]->filename, "/lib/parent_extra.so");
+  EXPECT_EQ(mappings[3], nullptr);
+  EXPECT_EQ(mappings[4], nullptr);
+}
+
+TEST(PerfDataHandlerTest, NonExecCommEventPreservesInheritedForkMappings) {
+  quipper::PerfDataProto proto;
+  proto.add_file_attrs()->add_ids(0);
+
+  constexpr uint32_t kParentPid = 100;
+  constexpr uint32_t kChildPid = 200;
+  AddMMapEvent(&proto, "/lib/parent.so", /*start=*/0x1000, /*len=*/0x1000,
+               /*pgoff=*/0, kParentPid);
+  AddForkEvent(&proto, kParentPid, kChildPid);
+  // Setting thread name via prctl(PR_SET_NAME) without
+  // PERF_RECORD_MISC_COMM_EXEC must preserve inherited parent mappings even
+  // before any child mmap.
+  AddCommEvent(&proto, kChildPid, "worker-thread", /*is_exec=*/false);
+  AddSampleEvent(&proto, /*addr=*/0x1100, kChildPid);
+
+  TestPerfDataHandler handler({}, {});
+  PerfDataHandler::Process(proto, &handler);
+
+  const auto& mappings = handler.SeenAddrMappings();
+  ASSERT_EQ(mappings.size(), 1);
+  ASSERT_NE(mappings[0], nullptr);
+  EXPECT_EQ(mappings[0]->filename, "/lib/parent.so");
+}
+
+TEST(PerfDataHandlerTest,
+     CommExecClearsInheritedMappingsAndReclaimsLiveCowBudget) {
+  quipper::PerfDataProto proto;
+  proto.add_file_attrs()->add_ids(0);
+
+  constexpr uint32_t kParentPid = 100;
+  constexpr uint32_t kNewChildPid = 800;
+  constexpr int kParentMappings = 64;
+  constexpr uint64_t kPageSize = 0x1000;
+  for (int i = 1; i <= kParentMappings; ++i) {
+    AddMMapEvent(&proto, "/lib/parent.so", static_cast<uint64_t>(i) * kPageSize,
+                 kPageSize, /*pgoff=*/0, kParentPid);
+  }
+
+  // 16 mutating children consume 16 * 64 = 1,024 == 1,024 live cloned entries.
+  constexpr int kMutatingChildren = 16;
+  constexpr uint32_t kChildBasePid = 200;
+  constexpr uint64_t kChildAddrBase = 0x10000000;
+  for (int i = 0; i < kMutatingChildren; ++i) {
+    const uint32_t child_pid = kChildBasePid + i;
+    AddForkEvent(&proto, kParentPid, child_pid);
+    AddMMapEvent(&proto, "/lib/pre_exec",
+                 kChildAddrBase + static_cast<uint64_t>(i) * kPageSize,
+                 kPageSize, /*pgoff=*/0, child_pid);
+  }
+
+  // Child 200 execs, clearing its pre-exec map and returning 64 live cloned
+  // entries to the budget.
+  constexpr uint64_t kNewBinAddr = 0x400000;
+  AddCommEvent(&proto, /*pid=*/200, "new_bin", /*is_exec=*/true);
+  AddMMapEvent(&proto, "/bin/new_bin", kNewBinAddr, kPageSize, /*pgoff=*/0,
+               /*pid=*/200);
+
+  // Forking and mutating kNewChildPid succeeds because 64 entries were
+  // reclaimed when child 200 exec'd.
+  AddForkEvent(&proto, kParentPid, kNewChildPid);
+  AddMMapEvent(&proto, "/lib/child_800.so", /*start=*/0x20000000, kPageSize,
+               /*pgoff=*/0, kNewChildPid);
+
+  constexpr uint64_t kParentSampleAddr = 0x1100;
+  AddSampleEvent(&proto, kParentSampleAddr, /*pid=*/200);
+  AddSampleEvent(&proto, kChildAddrBase + 0x100, /*pid=*/200);
+  AddSampleEvent(&proto, kNewBinAddr + 0x100, /*pid=*/200);
+  AddSampleEvent(&proto, kParentSampleAddr, kNewChildPid);
+  AddSampleEvent(&proto, kParentSampleAddr, kParentPid);
+
+  TestPerfDataHandler handler({}, {});
+  PerfDataHandler::ProcessOptions options;
+  options.max_cloned_mmap_entries = 1024;
+  PerfDataHandler::Process(proto, &handler, options);
+
+  const auto& mappings = handler.SeenAddrMappings();
+  ASSERT_EQ(mappings.size(), 5);
+  EXPECT_EQ(mappings[0], nullptr);
+  EXPECT_EQ(mappings[1], nullptr);
+  ASSERT_NE(mappings[2], nullptr);
+  EXPECT_EQ(mappings[2]->filename, "/bin/new_bin");
+  ASSERT_NE(mappings[3], nullptr);
+  EXPECT_EQ(mappings[3]->filename, "/lib/parent.so");
+  ASSERT_NE(mappings[4], nullptr);
+  EXPECT_EQ(mappings[4]->filename, "/lib/parent.so");
+}
+
+TEST(PerfDataHandlerTest,
+     ParentCommExecPreservesInheritedMappingsInUnmutatedChildren) {
+  quipper::PerfDataProto proto;
+  proto.add_file_attrs()->add_ids(0);
+
+  constexpr uint32_t kParentPid = 100;
+  constexpr uint32_t kChild1Pid = 200;
+  constexpr uint32_t kChild2Pid = 201;
+  AddMMapEvent(&proto, "/lib/parent_pre_exec.so", /*start=*/0x1000,
+               /*len=*/0x1000, /*pgoff=*/0, kParentPid);
+  AddForkEvent(&proto, kParentPid, kChild1Pid);
+  AddForkEvent(&proto, kParentPid, kChild2Pid);
+
+  // Parent execs and replaces its own address space; unmutated children keep
+  // their inherited pre-exec mappings via shared_ptr.
+  AddCommEvent(&proto, kParentPid, "new_parent", /*is_exec=*/true);
+  AddMMapEvent(&proto, "/bin/new_parent", /*start=*/0x400000, /*len=*/0x1000,
+               /*pgoff=*/0, kParentPid);
+
+  AddSampleEvent(&proto, /*addr=*/0x1100, kParentPid);
+  AddSampleEvent(&proto, /*addr=*/0x400100, kParentPid);
+  AddSampleEvent(&proto, /*addr=*/0x1100, kChild1Pid);
+  AddSampleEvent(&proto, /*addr=*/0x1100, kChild2Pid);
+  AddSampleEvent(&proto, /*addr=*/0x400100, kChild1Pid);
+
+  TestPerfDataHandler handler({}, {});
+  PerfDataHandler::Process(proto, &handler);
+
+  const auto& mappings = handler.SeenAddrMappings();
+  ASSERT_EQ(mappings.size(), 5);
+  EXPECT_EQ(mappings[0], nullptr);
+  ASSERT_NE(mappings[1], nullptr);
+  EXPECT_EQ(mappings[1]->filename, "/bin/new_parent");
+  ASSERT_NE(mappings[2], nullptr);
+  EXPECT_EQ(mappings[2]->filename, "/lib/parent_pre_exec.so");
+  ASSERT_NE(mappings[3], nullptr);
+  EXPECT_EQ(mappings[3]->filename, "/lib/parent_pre_exec.so");
+  EXPECT_EQ(mappings[4], nullptr);
+}
+
+TEST(PerfDataHandlerTest,
+     RepeatedSameChildForkAndMMapBoundedByTotalCloneBudget) {
+  quipper::PerfDataProto proto;
+  proto.add_file_attrs()->add_ids(0);
+
+  constexpr uint32_t kParentPid = 100;
+  constexpr uint32_t kReusedChildPid = 200;
+  constexpr int kParentMappings = 64;
+  constexpr uint64_t kPageSize = 0x1000;
+  for (int i = 1; i <= kParentMappings; ++i) {
+    AddMMapEvent(&proto, "/lib/parent.so", static_cast<uint64_t>(i) * kPageSize,
+                 kPageSize, /*pgoff=*/0, kParentPid);
+  }
+
+  // Budget is 1,024 cumulative cloned entries (live budget stays at default
+  // 1ULL << 25). Repeating ForkEvent + MMapEvent on kReusedChildPid frees the
+  // prior clone at each ForkEvent so live cloned entries stay <= 64, while
+  // cumulative clones hit 16 * 64 = 1,024 <= 1,024 on iteration 15 and
+  // 17 * 64 = 1,088 > 1,024 on iteration 16.
+  constexpr int kIterations = 17;
+  constexpr uint64_t kChildAddrBase = 0x10000000;
+  constexpr uint64_t kParentSampleAddr = 0x1100;
+  for (int i = 0; i < kIterations; ++i) {
+    AddForkEvent(&proto, kParentPid, kReusedChildPid);
+    AddMMapEvent(&proto, "/lib/iter_" + std::to_string(i),
+                 kChildAddrBase + static_cast<uint64_t>(i) * kPageSize,
+                 kPageSize, /*pgoff=*/0, kReusedChildPid);
+    if (i == 15) {
+      AddSampleEvent(&proto, kParentSampleAddr, kReusedChildPid);
+      AddSampleEvent(&proto, kChildAddrBase + 15 * kPageSize + 0x100,
+                     kReusedChildPid);
+    }
+  }
+  AddSampleEvent(&proto, kParentSampleAddr, kReusedChildPid);
+  AddSampleEvent(&proto, kChildAddrBase + 16 * kPageSize + 0x100,
+                 kReusedChildPid);
+  AddSampleEvent(&proto, kParentSampleAddr, kParentPid);
+
+  TestPerfDataHandler handler({}, {});
+  PerfDataHandler::ProcessOptions options;
+  options.max_total_cloned_mmap_entries = 1024;
+  PerfDataHandler::Process(proto, &handler, options);
+
+  const auto& mappings = handler.SeenAddrMappings();
+  ASSERT_EQ(mappings.size(), 5);
+  // Iteration 15 (16th clone, 16 * 64 = 1,024 <= 1,024): inherited parent +
+  // child mapping both resolve.
+  ASSERT_NE(mappings[0], nullptr);
+  EXPECT_EQ(mappings[0]->filename, "/lib/parent.so");
+  ASSERT_NE(mappings[1], nullptr);
+  EXPECT_EQ(mappings[1]->filename, "/lib/iter_15");
+  // Iteration 16 (17th clone, 17 * 64 = 1,088 > 1,024): parent mapping dropped
+  // even though live cloned entries are 0; child's own new mapping and
+  // parent's map remain intact.
+  EXPECT_EQ(mappings[2], nullptr);
+  ASSERT_NE(mappings[3], nullptr);
+  EXPECT_EQ(mappings[3]->filename, "/lib/iter_16");
+  ASSERT_NE(mappings[4], nullptr);
+  EXPECT_EQ(mappings[4]->filename, "/lib/parent.so");
 }
 }  // namespace perftools
 
