@@ -268,7 +268,11 @@ bool PerfParser::ProcessEvents() {
                 << event.comm_event().comm();
         // clang-format on
         ++stats_.num_comm_events;
-        if (!MapCommEvent(event.comm_event())) {
+        const bool is_exec =
+            !options_.do_remap &&
+            (event.header().misc() & PERF_RECORD_MISC_COMM_EXEC) &&
+            event.comm_event().pid() == event.comm_event().tid();
+        if (!MapCommEvent(event.comm_event(), is_exec)) {
           LOG(ERROR) << "Unable to map COMM event!";
           return false;
         }
@@ -707,7 +711,7 @@ bool PerfParser::MapMmapEvent(PerfDataProto_MMapEvent* event, uint64_t id,
   // more secure, and make the mapping idempotent, we should remap all
   // addresses, both kernel and non-kernel.
 
-  AddressMapper* mapper = GetOrCreateProcessMapper(event->pid()).first;
+  AddressMapper* mapper = GetOrCreateMutableProcessMapper(event->pid());
 
   uint64_t start = event->start();
   uint64_t len = event->len();
@@ -779,7 +783,11 @@ bool PerfParser::MapMmapEvent(PerfDataProto_MMapEvent* event, uint64_t id,
   return true;
 }
 
-bool PerfParser::MapCommEvent(const PerfDataProto_CommEvent& event) {
+bool PerfParser::MapCommEvent(const PerfDataProto_CommEvent& event,
+                              bool is_exec) {
+  if (is_exec) {
+    process_mappers_.erase(event.pid());
+  }
   GetOrCreateProcessMapper(event.pid());
   return true;
 }
@@ -822,16 +830,25 @@ std::pair<AddressMapper*, bool> PerfParser::GetOrCreateProcessMapper(
   if (parent_mapper == process_mappers_.end()) {
     parent_mapper = process_mappers_.find(kKernelPid);
   }
-  std::unique_ptr<AddressMapper> mapper;
+  std::shared_ptr<AddressMapper> mapper;
   if (parent_mapper != process_mappers_.end()) {
-    mapper.reset(new AddressMapper(*parent_mapper->second));
+    mapper = parent_mapper->second;
   } else {
-    mapper.reset(new AddressMapper(kMmapPageAlignment));
+    mapper = std::make_shared<AddressMapper>(kMmapPageAlignment);
   }
 
   const auto inserted =
       process_mappers_.insert(search, std::make_pair(pid, std::move(mapper)));
   return std::make_pair(inserted->second.get(), true);
+}
+
+AddressMapper* PerfParser::GetOrCreateMutableProcessMapper(uint32_t pid) {
+  GetOrCreateProcessMapper(pid);
+  std::shared_ptr<AddressMapper>& mapper = process_mappers_[pid];
+  if (mapper.use_count() > 1) {
+    mapper = std::make_shared<AddressMapper>(*mapper);
+  }
+  return mapper.get();
 }
 
 }  // namespace quipper

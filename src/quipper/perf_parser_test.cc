@@ -3621,4 +3621,192 @@ TEST(PerfParserTest, ScaleWellWithLotsOfMmapEventsdRemap) {
   EXPECT_LT(duration_seconds_100K, duration_seconds_10K * 50);
 }
 
+void WriteCommEvent(u32 pid, u32 tid, u16 misc, const std::string& comm,
+                    const testing::SampleInfo& sample_id, std::ostream* out) {
+  const size_t comm_aligned_length = GetUint64AlignedStringLength(comm.size());
+  const size_t event_size = offsetof(struct comm_event, comm) +
+                            comm_aligned_length + sample_id.size();
+  struct comm_event event = {
+      .header =
+          {
+              .type = PERF_RECORD_COMM,
+              .misc = misc,
+              .size = static_cast<u16>(event_size),
+          },
+      .pid = pid,
+      .tid = tid,
+  };
+  out->write(reinterpret_cast<const char*>(&event),
+             offsetof(struct comm_event, comm));
+  *out << comm << std::string(comm_aligned_length - comm.size(), '\0');
+  out->write(sample_id.data(), sample_id.size());
+}
+
+TEST(PerfParserTest, ForkSharesAddressMapperCopyOnWrite) {
+  std::stringstream input;
+  testing::ExamplePipedPerfDataFileHeader().WriteTo(&input);
+  testing::ExamplePerfEventAttrEvent_Hardware(PERF_SAMPLE_IP | PERF_SAMPLE_TID,
+                                              true /*sample_id_all*/)
+      .WriteTo(&input);
+
+  // Parent (pid 1001) maps two regions.
+  testing::ExampleMmapEvent(1001, 0x100000, 0x1000, 0, "/bin/parent",
+                            testing::SampleInfo().Tid(1001))
+      .WriteTo(&input);  // 0
+  testing::ExampleMmapEvent(1001, 0x200000, 0x2000, 0, "/lib/shared.so",
+                            testing::SampleInfo().Tid(1001))
+      .WriteTo(&input);  // 1
+
+  // Fork child 1 (pid 1002) and child 2 (pid 1003) from parent (pid 1001).
+  testing::ExampleForkEvent(1002, 1001, 1002, 1001, 100,
+                            testing::SampleInfo().Tid(1001))
+      .WriteTo(&input);  // 2
+  testing::ExampleForkEvent(1003, 1001, 1003, 1001, 101,
+                            testing::SampleInfo().Tid(1001))
+      .WriteTo(&input);  // 3
+
+  // Child 1 overwrites /lib/shared.so and maps a new region /lib/child1.so.
+  // Child 2 does not modify its address space and continues sharing parent's
+  // mapper.
+  testing::ExampleMmapEvent(1002, 0x200000, 0x2000, 0,
+                            "/lib/child1_override.so",
+                            testing::SampleInfo().Tid(1002))
+      .WriteTo(&input);  // 4
+  testing::ExampleMmapEvent(1002, 0x300000, 0x1000, 0, "/lib/child1.so",
+                            testing::SampleInfo().Tid(1002))
+      .WriteTo(&input);  // 5
+
+  // Samples in parent (1001): should still see /lib/shared.so and not see
+  // /lib/child1.so.
+  testing::ExamplePerfSampleEvent(testing::SampleInfo().Ip(0x200100).Tid(1001))
+      .WriteTo(&input);  // 6
+  testing::ExamplePerfSampleEvent(testing::SampleInfo().Ip(0x300100).Tid(1001))
+      .WriteTo(&input);  // 7
+
+  // Samples in child 1 (1002): should see inherited /bin/parent, overridden
+  // /lib/child1_override.so, and new /lib/child1.so.
+  testing::ExamplePerfSampleEvent(testing::SampleInfo().Ip(0x100200).Tid(1002))
+      .WriteTo(&input);  // 8
+  testing::ExamplePerfSampleEvent(testing::SampleInfo().Ip(0x200100).Tid(1002))
+      .WriteTo(&input);  // 9
+  testing::ExamplePerfSampleEvent(testing::SampleInfo().Ip(0x300100).Tid(1002))
+      .WriteTo(&input);  // 10
+
+  // Samples in child 2 (1003): should still see parent's original mappings.
+  testing::ExamplePerfSampleEvent(testing::SampleInfo().Ip(0x100200).Tid(1003))
+      .WriteTo(&input);  // 11
+  testing::ExamplePerfSampleEvent(testing::SampleInfo().Ip(0x200100).Tid(1003))
+      .WriteTo(&input);  // 12
+
+  PerfReader reader;
+  ASSERT_TRUE(reader.ReadFromString(input.str()));
+
+  PerfParserOptions options;
+  options.sample_mapping_percentage_threshold = 0;
+  PerfParser parser(&reader, options);
+  ASSERT_TRUE(parser.ParseRawEvents());
+
+  const std::vector<ParsedEvent>& events = parser.parsed_events();
+  ASSERT_EQ(13, events.size());
+
+  EXPECT_EQ("/lib/shared.so", events[6].dso_and_offset.dso_name());
+  EXPECT_EQ(0x100, events[6].dso_and_offset.offset());
+  EXPECT_EQ("", events[7].dso_and_offset.dso_name());
+
+  EXPECT_EQ("/bin/parent", events[8].dso_and_offset.dso_name());
+  EXPECT_EQ(0x200, events[8].dso_and_offset.offset());
+  EXPECT_EQ("/lib/child1_override.so", events[9].dso_and_offset.dso_name());
+  EXPECT_EQ(0x100, events[9].dso_and_offset.offset());
+  EXPECT_EQ("/lib/child1.so", events[10].dso_and_offset.dso_name());
+  EXPECT_EQ(0x100, events[10].dso_and_offset.offset());
+
+  EXPECT_EQ("/bin/parent", events[11].dso_and_offset.dso_name());
+  EXPECT_EQ(0x200, events[11].dso_and_offset.offset());
+  EXPECT_EQ("/lib/shared.so", events[12].dso_and_offset.dso_name());
+  EXPECT_EQ(0x100, events[12].dso_and_offset.offset());
+}
+
+TEST(PerfParserTest, CommExecResetsProcessAddressMapperWhenNotRemapping) {
+  std::stringstream input;
+  testing::ExamplePipedPerfDataFileHeader().WriteTo(&input);
+  testing::ExamplePerfEventAttrEvent_Hardware(PERF_SAMPLE_IP | PERF_SAMPLE_TID,
+                                              true /*sample_id_all*/)
+      .WriteTo(&input);
+
+  // Kernel mapping at pid = -1 (kKernelPid).
+  testing::ExampleMmapEvent(-1, 0xffffffff81000000ULL, 0x100000, 0,
+                            "[kernel.kallsyms]_text",
+                            testing::SampleInfo().Tid(0))
+      .WithMisc(PERF_RECORD_MISC_KERNEL)
+      .WriteTo(&input);  // 0
+
+  // Parent (pid 1001) maps /bin/parent.
+  testing::ExampleMmapEvent(1001, 0x100000, 0x1000, 0, "/bin/parent",
+                            testing::SampleInfo().Tid(1001))
+      .WriteTo(&input);  // 1
+
+  // Fork child 1 (pid 1002) and child 2 (pid 1003) from parent (pid 1001).
+  testing::ExampleForkEvent(1002, 1001, 1002, 1001, 100,
+                            testing::SampleInfo().Tid(1001))
+      .WriteTo(&input);  // 2
+  testing::ExampleForkEvent(1003, 1001, 1003, 1001, 101,
+                            testing::SampleInfo().Tid(1001))
+      .WriteTo(&input);  // 3
+
+  // Child 1 execs /bin/child1 (PERF_RECORD_MISC_COMM_EXEC on thread leader) and
+  // maps its new binary at 0x400000.
+  WriteCommEvent(1002, 1002, PERF_RECORD_MISC_COMM_EXEC, "child1",
+                 testing::SampleInfo().Tid(1002), &input);  // 4
+  testing::ExampleMmapEvent(1002, 0x400000, 0x1000, 0, "/bin/child1",
+                            testing::SampleInfo().Tid(1002))
+      .WriteTo(&input);  // 5
+
+  // Child 2 performs a non-exec thread rename (misc = 0) and a non-leader
+  // COMM_EXEC (pid != tid); neither should wipe inherited user mappings.
+  WriteCommEvent(1003, 1003, 0, "renamed_main", testing::SampleInfo().Tid(1003),
+                 &input);  // 6
+  WriteCommEvent(1003, 1004, PERF_RECORD_MISC_COMM_EXEC, "worker",
+                 testing::SampleInfo().Tid(1003, 1004), &input);  // 7
+
+  // Sample in child 1 at pre-exec parent address 0x100100: should be unmapped.
+  testing::ExamplePerfSampleEvent(testing::SampleInfo().Ip(0x100100).Tid(1002))
+      .WriteTo(&input);  // 8
+  // Sample in child 1 at post-exec address 0x400100: should map to /bin/child1.
+  testing::ExamplePerfSampleEvent(testing::SampleInfo().Ip(0x400100).Tid(1002))
+      .WriteTo(&input);  // 9
+  // Sample in child 1 at kernel address: kernel mapping should still be
+  // preserved across exec.
+  testing::ExamplePerfSampleEvent(
+      testing::SampleInfo().Ip(0xffffffff81000100ULL).Tid(1002))
+      .WriteTo(&input);  // 10
+  // Sample in parent at 0x100100: unaffected by child 1's exec.
+  testing::ExamplePerfSampleEvent(testing::SampleInfo().Ip(0x100100).Tid(1001))
+      .WriteTo(&input);  // 11
+  // Sample in child 2 at 0x100100: still mapped to inherited /bin/parent.
+  testing::ExamplePerfSampleEvent(testing::SampleInfo().Ip(0x100100).Tid(1003))
+      .WriteTo(&input);  // 12
+
+  PerfReader reader;
+  ASSERT_TRUE(reader.ReadFromString(input.str()));
+
+  PerfParserOptions options;
+  options.sample_mapping_percentage_threshold = 0;
+  options.do_remap = false;
+  PerfParser parser(&reader, options);
+  ASSERT_TRUE(parser.ParseRawEvents());
+
+  const std::vector<ParsedEvent>& events = parser.parsed_events();
+  ASSERT_EQ(13, events.size());
+
+  EXPECT_EQ("", events[8].dso_and_offset.dso_name());
+  EXPECT_EQ("/bin/child1", events[9].dso_and_offset.dso_name());
+  EXPECT_EQ(0x100, events[9].dso_and_offset.offset());
+  EXPECT_EQ("[kernel.kallsyms]_text", events[10].dso_and_offset.dso_name());
+  EXPECT_EQ(0x100, events[10].dso_and_offset.offset());
+  EXPECT_EQ("/bin/parent", events[11].dso_and_offset.dso_name());
+  EXPECT_EQ(0x100, events[11].dso_and_offset.offset());
+  EXPECT_EQ("/bin/parent", events[12].dso_and_offset.dso_name());
+  EXPECT_EQ(0x100, events[12].dso_and_offset.offset());
+}
+
 }  // namespace quipper
