@@ -269,7 +269,6 @@ bool PerfParser::ProcessEvents() {
         // clang-format on
         ++stats_.num_comm_events;
         const bool is_exec =
-            !options_.do_remap &&
             (event.header().misc() & PERF_RECORD_MISC_COMM_EXEC) &&
             event.comm_event().pid() == event.comm_event().tid();
         if (!MapCommEvent(event.comm_event(), is_exec)) {
