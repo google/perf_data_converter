@@ -3726,7 +3726,7 @@ TEST(PerfParserTest, ForkSharesAddressMapperCopyOnWrite) {
   EXPECT_EQ(0x100, events[12].dso_and_offset.offset());
 }
 
-TEST(PerfParserTest, CommExecResetsProcessAddressMapperWhenNotRemapping) {
+void VerifyCommExecResetsProcessAddressMapper(bool do_remap) {
   std::stringstream input;
   testing::ExamplePipedPerfDataFileHeader().WriteTo(&input);
   testing::ExamplePerfEventAttrEvent_Hardware(PERF_SAMPLE_IP | PERF_SAMPLE_TID,
@@ -3791,7 +3791,7 @@ TEST(PerfParserTest, CommExecResetsProcessAddressMapperWhenNotRemapping) {
 
   PerfParserOptions options;
   options.sample_mapping_percentage_threshold = 0;
-  options.do_remap = false;
+  options.do_remap = do_remap;
   PerfParser parser(&reader, options);
   ASSERT_TRUE(parser.ParseRawEvents());
 
@@ -3807,6 +3807,29 @@ TEST(PerfParserTest, CommExecResetsProcessAddressMapperWhenNotRemapping) {
   EXPECT_EQ(0x100, events[11].dso_and_offset.offset());
   EXPECT_EQ("/bin/parent", events[12].dso_and_offset.dso_name());
   EXPECT_EQ(0x100, events[12].dso_and_offset.offset());
+
+  if (do_remap) {
+    // Child 1's post-exec mapping starts right after the kernel mapping rather
+    // than after the parent's pre-exec /bin/parent mapping.
+    EXPECT_EQ(0x100000ULL, events[5].event_ptr->mmap_event().start());
+    // Pre-exec IP in child 1 is marked unmapped.
+    EXPECT_EQ(0x8000000000100100ULL, events[8].event_ptr->sample_event().ip());
+    // Post-exec IP in child 1 remaps into the reset address space.
+    EXPECT_EQ(0x100100ULL, events[9].event_ptr->sample_event().ip());
+    // Kernel IP in child 1 still remaps into the preserved kernel mapping.
+    EXPECT_EQ(0x100ULL, events[10].event_ptr->sample_event().ip());
+    // Parent and child 2 still remap against /bin/parent.
+    EXPECT_EQ(0x100100ULL, events[11].event_ptr->sample_event().ip());
+    EXPECT_EQ(0x100100ULL, events[12].event_ptr->sample_event().ip());
+  }
+}
+
+TEST(PerfParserTest, CommExecResetsProcessAddressMapper) {
+  VerifyCommExecResetsProcessAddressMapper(/*do_remap=*/false);
+}
+
+TEST(PerfParserTest, CommExecResetsProcessAddressMapperRemap) {
+  VerifyCommExecResetsProcessAddressMapper(/*do_remap=*/true);
 }
 
 }  // namespace quipper

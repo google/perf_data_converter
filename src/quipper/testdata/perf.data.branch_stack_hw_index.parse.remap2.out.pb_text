@@ -170225,7 +170225,7 @@ events {
   mmap_event {
     pid: 4016
     tid: 4016
-    start: 15593472
+    start: 0
     len: 999424
     pgoff: 0
     filename: "/usr/bin/coreutils"
@@ -170257,7 +170257,7 @@ events {
   mmap_event {
     pid: 4016
     tid: 4016
-    start: 16592896
+    start: 999424
     len: 188416
     pgoff: 0
     filename: "/lib/ld-2.33.so"
@@ -170289,7 +170289,7 @@ events {
   mmap_event {
     pid: 4016
     tid: 4016
-    start: 2015232
+    start: 1187840
     len: 4096
     pgoff: 0
     filename: "[vectors]"
@@ -170320,7 +170320,7 @@ events {
   mmap_event {
     pid: 4016
     tid: 4016
-    start: 16769024
+    start: 1175552
     len: 4096
     pgoff: 0
     filename: "[vdso]"
@@ -170351,7 +170351,7 @@ events {
   mmap_event {
     pid: 4016
     tid: 4016
-    start: 16781312
+    start: 1191936
     len: 90112
     pgoff: 0
     filename: "/lib/librt-2.33.so"
@@ -170383,7 +170383,7 @@ events {
   mmap_event {
     pid: 4016
     tid: 4016
-    start: 16871424
+    start: 1282048
     len: 233472
     pgoff: 0
     filename: "/lib/libselinux.so.1"
@@ -170415,7 +170415,7 @@ events {
   mmap_event {
     pid: 4016
     tid: 4016
-    start: 17104896
+    start: 1515520
     len: 81920
     pgoff: 0
     filename: "/usr/lib/libattr.so.1.1.2501"
@@ -170447,7 +170447,7 @@ events {
   mmap_event {
     pid: 4016
     tid: 4016
-    start: 17186816
+    start: 1597440
     len: 147456
     pgoff: 0
     filename: "/lib/libpthread-2.33.so"
@@ -170479,7 +170479,7 @@ events {
   mmap_event {
     pid: 4016
     tid: 4016
-    start: 17334272
+    start: 1744896
     len: 1019904
     pgoff: 0
     filename: "/lib/libc-2.33.so"
@@ -170511,7 +170511,7 @@ events {
   mmap_event {
     pid: 4016
     tid: 4016
-    start: 18354176
+    start: 2764800
     len: 495616
     pgoff: 0
     filename: "/usr/lib/libpcre2-8.so.0.9.0"
@@ -170543,7 +170543,7 @@ events {
   mmap_event {
     pid: 4016
     tid: 4016
-    start: 18849792
+    start: 3260416
     len: 77824
     pgoff: 0
     filename: "/lib/libdl-2.33.so"
