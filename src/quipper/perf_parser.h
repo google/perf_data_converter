@@ -259,8 +259,9 @@ class PerfParser {
                     bool is_kernel);
 
   // Processes a COMM event. Creates a new AddressMapper for the new command's
-  // process.
-  bool MapCommEvent(const PerfDataProto_CommEvent& event);
+  // process. If |is_exec| is true, resets existing user-space mappings for the
+  // process while preserving kernel mappings.
+  bool MapCommEvent(const PerfDataProto_CommEvent& event, bool is_exec = false);
 
   // Processes a FORK event. Creates a new AddressMapper for the PID of the new
   // process, if none already exists.
@@ -272,6 +273,10 @@ class PerfParser {
   // (mapper, false) if there is an existing mapper.
   std::pair<AddressMapper*, bool> GetOrCreateProcessMapper(
       uint32_t pid, uint32_t ppid = kKernelPid);
+
+  // Returns a uniquely-owned AddressMapper for |pid|, cloning on write if the
+  // existing mapper is shared across processes.
+  AddressMapper* GetOrCreateMutableProcessMapper(uint32_t pid);
 
   // Points to a PerfReader that contains the input perf data to parse.
   PerfReader* const reader_;
@@ -296,7 +301,7 @@ class PerfParser {
   std::unordered_map<std::string, DSOInfo> name_to_dso_;
 
   // Maps process ID to an address mapper for that process.
-  std::unordered_map<uint32_t, std::unique_ptr<AddressMapper>>
+  std::unordered_map<uint32_t, std::shared_ptr<AddressMapper>>
       process_mappers_;
 };
 
