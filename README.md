@@ -16,7 +16,7 @@ For details on pprof, see https://github.com/google/pprof
   ```
   sudo apt-get -y install g++ git libelf-dev libcap-dev
   ```
-* At least g++-5 or clang-7
+* At least g++-12 or clang-14 (C++20 support required)
 
 # Compile and Test
 To install all dependences and build the binary, run the following commands.

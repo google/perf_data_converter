@@ -1,6 +1,6 @@
-# Require c++17 for c++ files.
+# Require c++20 for c++ files.
 build --cxxopt='-xc++'
-build --cxxopt='-std=c++17'
+build --cxxopt='-std=c++20'
 build --copt='-Wno-sign-compare'
 
 # Enable Bzlmod, a new external dependency management system. Bzlmod is on by
