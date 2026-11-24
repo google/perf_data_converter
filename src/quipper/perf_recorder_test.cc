@@ -17,18 +17,8 @@
 namespace quipper {
 
 // Runs "perf record" to see if the command is available on the current system.
-// This should also cover the availability of "perf stat", which is a simpler
-// way to get information from the counters.
 bool IsPerfRecordAvailable() {
   return RunCommand({"perf", "record", "-a", "-o", "-", "--", "sleep", "0.01"},
-                    NULL) == 0;
-}
-
-// Runs "perf mem record" to see if the command is available on the current
-// system.
-bool IsPerfMemRecordAvailable() {
-  return RunCommand({"perf", "mem", "record", "-a", "-e", "dummy", "--",
-                     "sleep", "0.01"},
                     NULL) == 0;
 }
 
@@ -68,29 +58,18 @@ TEST_F(PerfRecorderTest, RecordToProtobuf) {
   EXPECT_EQ("0.2", command.Get(6).value());
 }
 
-TEST_F(PerfRecorderTest, StatToProtobuf) {
-  // Run perf stat and verify output.
+TEST_F(PerfRecorderTest, DontAllowStat) {
   std::string output_string;
-  EXPECT_TRUE(perf_recorder_.RunCommandAndGetSerializedOutput(
+  EXPECT_FALSE(perf_recorder_.RunCommandAndGetSerializedOutput(
       {"perf", "stat"}, 0.2, {}, &output_string));
-
-  EXPECT_GT(output_string.size(), 0);
-  quipper::PerfStatProto stat;
-  ASSERT_TRUE(stat.ParseFromString(output_string));
-  EXPECT_GT(stat.line_size(), 0);
+  EXPECT_FALSE(perf_recorder_.RunCommandAndGetSerializedOutput(
+      {"perf", "stat", "-a", "-e", "cpu-clock"}, 0.2, {}, &output_string));
 }
 
-TEST_F(PerfRecorderTest, MemRecordToProtobuf) {
-  if (!IsPerfMemRecordAvailable()) return;
-
-  // Run perf mem record and verify output.
+TEST_F(PerfRecorderTest, DontAllowMemRecord) {
   std::string output_string;
-  EXPECT_TRUE(perf_recorder_.RunCommandAndGetSerializedOutput(
+  EXPECT_FALSE(perf_recorder_.RunCommandAndGetSerializedOutput(
       {"perf", "mem", "record"}, 0.2, {}, &output_string));
-
-  EXPECT_GT(output_string.size(), 0);
-  quipper::PerfDataProto perf_data_proto;
-  ASSERT_TRUE(perf_data_proto.ParseFromString(output_string));
 }
 
 TEST_F(PerfRecorderTest, RecordAndInjectToProto) {
@@ -136,85 +115,6 @@ TEST_F(PerfRecorderTest, RecordETMRequiresInject) {
       &output_string));
 }
 
-TEST_F(PerfRecorderTest, StatSingleEvent) {
-  std::string output_string;
-  ASSERT_TRUE(perf_recorder_.RunCommandAndGetSerializedOutput(
-      {"perf", "stat", "-a", "-e", "cpu-clock"}, 0.2, {}, &output_string));
-
-  EXPECT_GT(output_string.size(), 0);
-
-  quipper::PerfStatProto stat;
-  ASSERT_TRUE(stat.ParseFromString(output_string));
-  // Replace the placeholder "perf" with the actual perf path.
-  std::string expected_command_line = std::string("sudo ") + GetPerfPath() +
-                                      " stat -a -e cpu-clock -v -- sleep 0.2";
-  EXPECT_EQ(expected_command_line, stat.command_line());
-
-  // Make sure the event counter was read.
-  ASSERT_EQ(1, stat.line_size());
-  EXPECT_TRUE(stat.line(0).has_time_ms());
-  EXPECT_TRUE(stat.line(0).has_count());
-  EXPECT_TRUE(stat.line(0).has_event_name());
-  // Running for at least one second.
-  EXPECT_GE(stat.line(0).time_ms(), 200);
-  EXPECT_EQ("cpu-clock", stat.line(0).event_name());
-}
-
-TEST_F(PerfRecorderTest, StatMultipleEvents) {
-  std::string output_string;
-  ASSERT_TRUE(perf_recorder_.RunCommandAndGetSerializedOutput(
-      {"perf", "stat", "-a", "-e", "cpu-clock", "-e", "context-switches", "-e",
-       "major-faults", "-e", "page-faults"},
-      0.2, {}, &output_string));
-
-  EXPECT_GT(output_string.size(), 0);
-
-  quipper::PerfStatProto stat;
-  ASSERT_TRUE(stat.ParseFromString(output_string));
-  // Replace the placeholder "perf" with the actual perf path.
-  std::string command_line = std::string("sudo ") + GetPerfPath() +
-                             " stat -a "
-                             "-e cpu-clock "
-                             "-e context-switches "
-                             "-e major-faults "
-                             "-e page-faults "
-                             "-v "
-                             "-- sleep 0.2";
-  EXPECT_TRUE(stat.has_command_line());
-  EXPECT_EQ(command_line, stat.command_line());
-
-  // Make sure all event counters were read.
-  // Check:
-  // - Number of events.
-  // - Running for at least two seconds.
-  // - Event names recorded properly.
-  ASSERT_EQ(4, stat.line_size());
-
-  EXPECT_TRUE(stat.line(0).has_time_ms());
-  EXPECT_TRUE(stat.line(0).has_count());
-  EXPECT_TRUE(stat.line(0).has_event_name());
-  EXPECT_GE(stat.line(0).time_ms(), 200);
-  EXPECT_EQ("cpu-clock", stat.line(0).event_name());
-
-  EXPECT_TRUE(stat.line(1).has_time_ms());
-  EXPECT_TRUE(stat.line(1).has_count());
-  EXPECT_TRUE(stat.line(1).has_event_name());
-  EXPECT_GE(stat.line(1).time_ms(), 200);
-  EXPECT_EQ("context-switches", stat.line(1).event_name());
-
-  EXPECT_TRUE(stat.line(2).has_time_ms());
-  EXPECT_TRUE(stat.line(2).has_count());
-  EXPECT_TRUE(stat.line(2).has_event_name());
-  EXPECT_GE(stat.line(2).time_ms(), 200);
-  EXPECT_EQ("major-faults", stat.line(2).event_name());
-
-  EXPECT_TRUE(stat.line(3).has_time_ms());
-  EXPECT_TRUE(stat.line(3).has_count());
-  EXPECT_TRUE(stat.line(3).has_event_name());
-  EXPECT_GE(stat.line(3).time_ms(), 200);
-  EXPECT_EQ("page-faults", stat.line(3).event_name());
-}
-
 TEST_F(PerfRecorderTest, DontAllowCommands) {
   std::string output_string;
   EXPECT_FALSE(perf_recorder_.RunCommandAndGetSerializedOutput(
@@ -224,7 +124,8 @@ TEST_F(PerfRecorderTest, DontAllowCommands) {
       {"perf", "stat", "--", "sh", "-c", "echo 'malicious'"}, 0.2, {},
       &output_string));
   EXPECT_FALSE(perf_recorder_.RunCommandAndGetSerializedOutput(
-      {"perf", "inject", "-b"}, 0.2, {}, &output_string));
+      {"perf", "inject", "--itrace=i512il", "--strip"}, 0.2, {},
+      &output_string));
 }
 
 TEST(PerfRecorderNoPerfTest, FailsIfPerfDoesntExist) {

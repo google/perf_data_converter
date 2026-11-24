@@ -26,8 +26,7 @@ class PerfRecorder {
 
   // Runs the perf command specified in |perf_args| for |time_sec| seconds. If
   // provided, run perf inject with |inject_args| on the perf record output. The
-  // output is returned as a serialized protobuf in |output_string|. The
-  // protobuf format depends on the provided perf command.
+  // output is returned as a serialized PerfDataProto in |output_string|.
   bool RunCommandAndGetSerializedOutput(
       const std::vector<std::string>& perf_args, const double time_sec,
       const std::vector<std::string>& inject_args, std::string* output_string);

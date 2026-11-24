@@ -394,9 +394,6 @@ cc_library(
     name = "perf_option_parser",
     srcs = ["perf_option_parser.cc"],
     hdrs = ["perf_option_parser.h"],
-    deps = [
-        ":string_utils",
-    ],
 )
 
 cc_library(
@@ -488,7 +485,6 @@ cc_library(
         ":perf_parser",
         ":perf_protobuf_io",
         ":perf_reader",
-        ":perf_stat_parser",
         ":run_command",
         ":scoped_temp_path",
         ":base",

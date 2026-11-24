@@ -16,7 +16,6 @@
 #include "perf_option_parser.h"
 #include "perf_parser.h"
 #include "perf_protobuf_io.h"
-#include "perf_stat_parser.h"
 #include "run_command.h"
 #include "scoped_temp_path.h"
 
@@ -26,8 +25,6 @@ namespace {
 
 // Supported perf subcommands.
 const char kPerfRecordCommand[] = "record";
-const char kPerfStatCommand[] = "stat";
-const char kPerfMemCommand[] = "mem";
 const char kPerfInjectCommand[] = "inject";
 
 // Reads a perf data file and converts it to a PerfDataProto, which is stored as
@@ -49,35 +46,6 @@ bool ParsePerfDataFileToString(const std::string& filename,
   PerfDataProto perf_data;
   return SerializeFromFileWithOptions(filename, options, &perf_data) &&
          perf_data.SerializeToString(output_string);
-}
-
-// Reads a perf data file and converts it to a PerfStatProto, which is stored as
-// a serialized string in |output_string|. Returns true on success.
-bool ParsePerfStatFileToString(
-    const std::string& filename,
-    const std::vector<std::string>& command_line_args,
-    std::string* output_string) {
-  PerfStatProto perf_stat;
-  if (!ParsePerfStatFileToProto(filename, &perf_stat)) {
-    LOG(ERROR) << "Failed to parse PerfStatProto from " << filename;
-    return false;
-  }
-
-  // Fill in the command line field of the protobuf.
-  std::string command_line;
-  for (size_t i = 0; i < command_line_args.size(); ++i) {
-    const std::string& arg = command_line_args[i];
-    // Strip the output file argument from the command line.
-    if (arg == "-o") {
-      ++i;
-      continue;
-    }
-    command_line.append(arg + " ");
-  }
-  command_line.resize(command_line.size() - 1);
-  perf_stat.mutable_command_line()->assign(command_line);
-
-  return perf_stat.SerializeToString(output_string);
 }
 
 // Checks if the perf record events include cs_etm.
@@ -113,9 +81,6 @@ std::vector<std::string> PerfRecorder::FullPerfCommand(
                         perf_args.end());
   full_perf_args.insert(full_perf_args.end(), {"-o", output_file.path()});
 
-  // The perf stat output parser requires raw data from verbose output.
-  if (perf_type == kPerfStatCommand) full_perf_args.emplace_back("-v");
-
   if (perf_type != kPerfInjectCommand) {
     // Append the sleep command to run perf for |time_sec| seconds.
     std::stringstream time_string;
@@ -139,17 +104,15 @@ bool PerfRecorder::RunCommandAndGetSerializedOutput(
   }
 
   // ValidatePerfCommandLine should have checked perf_args[0] == "perf", and
-  // that perf_args[1] is a supported sub-command (e.g. "record" or "stat").
+  // that perf_args[1] is a supported sub-command ("record").
   const std::string& perf_type = perf_args[1];
 
-  if (perf_type != kPerfRecordCommand && perf_type != kPerfStatCommand &&
-      perf_type != kPerfMemCommand) {
+  if (perf_type != kPerfRecordCommand) {
     LOG(ERROR) << "Unsupported perf subcommand: " << perf_type;
-    return {};
+    return false;
   }
 
-  if (perf_type == kPerfRecordCommand && IsRecordingETM(perf_args) &&
-      inject_args.empty()) {
+  if (IsRecordingETM(perf_args) && inject_args.empty()) {
     LOG(ERROR) << "--inject_args must be provided when recording ETM";
     return false;
   }
@@ -165,12 +128,7 @@ bool PerfRecorder::RunCommandAndGetSerializedOutput(
   }
 
   if (inject_args.empty()) {
-    if (perf_type == kPerfRecordCommand || perf_type == kPerfMemCommand)
-      return ParsePerfDataFileToString(output_file.path(), output_string);
-
-    // Otherwise, parse as perf stat output.
-    return ParsePerfStatFileToString(output_file.path(), full_perf_args,
-                                     output_string);
+    return ParsePerfDataFileToString(output_file.path(), output_string);
   }
 
   // If provided, run perf inject on the previous output of perf.
