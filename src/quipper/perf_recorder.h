@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "perf_option_parser.h"
 #include "perf_reader.h"
 #include "scoped_temp_path.h"
 
@@ -40,8 +41,9 @@ class PerfRecorder {
  private:
   const std::vector<std::string> perf_binary_command_;
   std::vector<std::string> FullPerfCommand(
-      const std::vector<std::string>& perf_args, const double time_sec,
-      const ScopedTempFile& output_file);
+      const ParsedPerfCommand& parsed, double time_sec,
+      const ScopedTempFile& output_file,
+      const ScopedTempFile* inject_input_file);
 };
 
 }  // namespace quipper

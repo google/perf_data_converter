@@ -88,25 +88,33 @@ TEST_F(PerfRecorderTest, RecordAndInjectToProto) {
   const auto& command = string_meta.perf_command_line_token();
   EXPECT_EQ(GetPerfPath(), command.Get(0).value());
   EXPECT_EQ("inject", command.Get(1).value());
-  EXPECT_EQ("--itrace=i512il", command.Get(2).value());
-  EXPECT_EQ("--strip", command.Get(3).value());
-  EXPECT_EQ("-o", command.Get(4).value());
+  EXPECT_EQ("-o", command.Get(2).value());
   // Unpredictable: EXPECT_EQ("/tmp/quipper.XXXXXX", command.Get(3).value());
   // Instead, check the file path length and prefix.
-  EXPECT_EQ(strlen("/tmp/quipper.XXXXXX"), command.Get(5).value().size());
+  EXPECT_EQ(strlen("/tmp/quipper.XXXXXX"), command.Get(3).value().size());
   EXPECT_EQ("/tmp/quipper",
-            command.Get(5).value().substr(0, strlen("/tmp/quipper")));
-  EXPECT_EQ("-f", command.Get(6).value());
-  EXPECT_EQ("-i", command.Get(7).value());
-  EXPECT_EQ(strlen("/tmp/quipper.XXXXXX"), command.Get(8).value().size());
+            command.Get(3).value().substr(0, strlen("/tmp/quipper")));
+  EXPECT_EQ("-f", command.Get(4).value());
+  EXPECT_EQ("-i", command.Get(5).value());
+  EXPECT_EQ(strlen("/tmp/quipper.XXXXXX"), command.Get(6).value().size());
   EXPECT_EQ("/tmp/quipper",
-            command.Get(8).value().substr(0, strlen("/tmp/quipper")));
+            command.Get(6).value().substr(0, strlen("/tmp/quipper")));
+  EXPECT_EQ("--itrace=i512il", command.Get(7).value());
+  EXPECT_EQ("--strip", command.Get(8).value());
 }
 
 TEST_F(PerfRecorderTest, RecordETMRequiresInject) {
   std::string output_string;
   EXPECT_FALSE(perf_recorder_.RunCommandAndGetSerializedOutput(
       {"perf", "record", "-a", "-e", "cs_etm//"}, 0.2, {}, &output_string));
+  EXPECT_FALSE(perf_recorder_.RunCommandAndGetSerializedOutput(
+      {"perf", "record", "-a", "--event=cs_etm//"}, 0.2, {}, &output_string));
+  EXPECT_FALSE(perf_recorder_.RunCommandAndGetSerializedOutput(
+      {"perf", "record", "-a", "--event", "cs_etm/autofdo/u"}, 0.2, {},
+      &output_string));
+  EXPECT_FALSE(perf_recorder_.RunCommandAndGetSerializedOutput(
+      {"perf", "record", "-a", "--event=cs_etm/@tmc_etr0/"}, 0.2, {},
+      &output_string));
   EXPECT_FALSE(perf_recorder_.RunCommandAndGetSerializedOutput(
       {"perf", "record", "-a", "-e", "{e1,cs_etm//}"}, 0.2, {},
       &output_string));

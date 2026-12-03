@@ -28,4 +28,25 @@ TEST(QuipperLibTest, InValidOldPerfCommandLine) {
   EXPECT_FALSE(ParseOldPerfArguments(argc, argv, &perf_duration, &perf_args));
 }
 
+TEST(QuipperLibTest, RejectsInvalidOldPerfDuration) {
+  for (const char* bad_duration :
+       {"", "0", "01", "-5", "10s", "abc", "9999999999"}) {
+    const char* argv[] = {"quipper", bad_duration, "perf",
+                          "record",  "-e",         "cycles"};
+    std::vector<std::string> perf_args;
+    int perf_duration = 42;
+    EXPECT_FALSE(ParseOldPerfArguments(6, argv, &perf_duration, &perf_args));
+    EXPECT_EQ(perf_duration, 42);
+    EXPECT_TRUE(perf_args.empty());
+  }
+
+  const char* null_arg_argv[] = {"quipper", "10", "perf", nullptr};
+  std::vector<std::string> perf_args;
+  int perf_duration = 42;
+  EXPECT_FALSE(
+      ParseOldPerfArguments(4, null_arg_argv, &perf_duration, &perf_args));
+  EXPECT_EQ(perf_duration, 42);
+  EXPECT_TRUE(perf_args.empty());
+}
+
 }  // namespace
