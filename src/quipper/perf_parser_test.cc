@@ -3565,7 +3565,8 @@ double GetCPUTimeSeconds() {
 }
 
 // It returns the time (in seconds) it takes to parse the events.
-double TestHelperLotsOfMmapEvents(uint64_t num_mmap_events, bool do_remap) {
+double TestHelperLotsOfMmapEvents(uint64_t num_mmap_events_per_pid,
+                                  bool do_remap, uint32_t num_pids = 1) {
   std::stringstream input;
   testing::ExamplePipedPerfDataFileHeader().WriteTo(&input);
 
@@ -3575,11 +3576,14 @@ double TestHelperLotsOfMmapEvents(uint64_t num_mmap_events, bool do_remap) {
       .WriteTo(&input);
 
   // PERF_RECORD_MMAP
-  for (uint64_t i = 0; i < num_mmap_events; ++i) {
-    testing::ExampleMmapEvent(1001, 0x1c1000 + i * 0x1000, 0x1000, 0,
-                              "/usr/lib/foo.so",
-                              testing::SampleInfo().Tid(1001))
-        .WriteTo(&input);
+  for (uint32_t p = 0; p < num_pids; ++p) {
+    const uint32_t pid = 1001 + p;
+    for (uint64_t i = 0; i < num_mmap_events_per_pid; ++i) {
+      testing::ExampleMmapEvent(pid, 0x1c1000 + i * 0x1000, 0x1000, 0,
+                                "/usr/lib/foo.so",
+                                testing::SampleInfo().Tid(pid))
+          .WriteTo(&input);
+    }
   }
 
   // Parse input.
@@ -3597,7 +3601,7 @@ double TestHelperLotsOfMmapEvents(uint64_t num_mmap_events, bool do_remap) {
   parser.ParseRawEvents();
   double end = GetCPUTimeSeconds();
 
-  EXPECT_EQ(num_mmap_events, parser.stats().num_mmap_events);
+  EXPECT_EQ(num_mmap_events_per_pid * num_pids, parser.stats().num_mmap_events);
   return end - start;
 }
 
@@ -3619,6 +3623,18 @@ TEST(PerfParserTest, ScaleWellWithLotsOfMmapEventsdRemap) {
   // is anything equal or worse than O(N^2), then we have a problem, the test
   // should fail. Using 50X instead of 100X to avoid flakiness.
   EXPECT_LT(duration_seconds_100K, duration_seconds_10K * 50);
+}
+
+TEST(PerfParserTest, ScaleWellWithManyPidsBelow10kMmaps) {
+  // Verify O(N log N) scaling even when every process stays under 10,000 live
+  // mappings (20 PIDs x 500 vs 20 PIDs x 5,000).
+  const double duration_seconds_10k =
+      TestHelperLotsOfMmapEvents(500, /*do_remap=*/true, /*num_pids=*/20);
+  const double duration_seconds_100k =
+      TestHelperLotsOfMmapEvents(5000, /*do_remap=*/true, /*num_pids=*/20);
+
+  ASSERT_GT(duration_seconds_10k, 0.0);
+  EXPECT_LT(duration_seconds_100k, duration_seconds_10k * 50);
 }
 
 void WriteCommEvent(u32 pid, u32 tid, u16 misc, const std::string& comm,

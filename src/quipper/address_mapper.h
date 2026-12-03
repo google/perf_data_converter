@@ -8,8 +8,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include <list>
 #include <map>
+#include <set>
 
 #include "compat/check.h"
 
@@ -22,9 +22,12 @@ class AddressMapper {
   explicit AddressMapper(uint64_t alignment = 0) : page_alignment_(alignment) {
     CHECK(alignment == 0 || (alignment & (alignment - 1)) == 0)
         << "Alignment must be 0 or a power of 2.";
+    free_gaps_by_addr_.emplace(0, UINT64_MAX);
+    free_gaps_by_size_.insert(FreeGapSizeKey{UINT64_MAX, 0});
   }
 
-  AddressMapper(const AddressMapper& other);
+  AddressMapper(const AddressMapper&) = default;
+  AddressMapper& operator=(const AddressMapper&) = default;
 
   // Maps a new address range [real_addr, real_addr + length) to quipper space.
   //
@@ -70,9 +73,6 @@ class AddressMapper {
     uint64_t id;
     uint64_t offset_base;
 
-    // Length of unmapped space after this range.
-    uint64_t unmapped_space_after;
-
     // Determines if this range intersects another range in real space.
     inline bool Intersects(const MappedRange& range) const {
       return (real_addr <= range.real_addr + range.size - 1) &&
@@ -85,22 +85,37 @@ class AddressMapper {
              (real_addr + size - 1 >= range.real_addr + range.size - 1);
     }
 
-    // Determines if this range fully contains another range in real space.
-    // This is different from Covers() in that the boundaries cannot overlap.
-    inline bool Contains(const MappedRange& range) const {
-      return (real_addr < range.real_addr) &&
-             (real_addr + size - 1 > range.real_addr + range.size - 1);
-    }
-
     // Determines if this range contains the given address |addr|.
     inline bool ContainsAddress(uint64_t addr) const {
       return (addr >= real_addr && addr <= real_addr + size - 1);
     }
   };
 
-  typedef std::list<MappedRange> MappingList;
+  // Secondary index key for |free_gaps_by_size_|, pairing a gap's usable
+  // (page-aligned) length with its starting address in |free_gaps_by_addr_|.
+  //
+  // Storing both the lookup input (usable_size) and lookup output (gap_start)
+  // in a single ordered set avoids a map-of-sets: best-fit allocation calls
+  // free_gaps_by_size_.lower_bound(FreeGapSizeKey{required_size, 0}). Because
+  // Less orders lexicographically by (usable_size, gap_start) and gap_start is
+  // unsigned (>= 0), this finds the smallest usable_size >= required_size,
+  // breaking ties by lowest gap_start; the returned entry's gap_start then
+  // identifies the gap to allocate from in |free_gaps_by_addr_|.
+  struct FreeGapSizeKey {
+    uint64_t usable_size;
+    uint64_t gap_start;
 
-  typedef std::map<uint64_t, MappingList::iterator> MappingMap;
+    struct Less {
+      bool operator()(const FreeGapSizeKey& a, const FreeGapSizeKey& b) const {
+        return a.usable_size != b.usable_size ? a.usable_size < b.usable_size
+                                              : a.gap_start < b.gap_start;
+      }
+    };
+  };
+
+  using MappingMap = std::map<uint64_t, MappedRange>;
+  using FreeGapByAddrMap = std::map<uint64_t, uint64_t>;
+  using FreeGapBySizeSet = std::set<FreeGapSizeKey, FreeGapSizeKey::Less>;
 
   friend class AddressMapperTestPeer;
 
@@ -108,17 +123,42 @@ class AddressMapper {
                          uint64_t offset_base, bool remove_existing_mappings,
                          bool allow_unaligned_mappings);
 
-  // Returns true if there are no mappings.
-  bool IsEmpty() const { return mappings_.empty(); }
+  // Splits |old_range_iter| around |range| and maps the resulting pieces.
+  bool SplitAndMap(MappingMap::iterator old_range_iter,
+                   const MappedRange& range, bool allow_unaligned_mappings);
 
-  // Returns an iterator to a MappedRange in |mappings_| that contains
-  // |real_addr|. Returns |mappings_.end()| if no range contains |real_addr|.
-  MappingList::const_iterator GetRangeContainingAddress(
+  // Allocates a free block in quipper space using best-fit and inserts |range|
+  // into |real_addr_to_mapped_range_|.
+  bool AllocateAndInsertRange(MappedRange range);
+
+  // Returns true if there are no mappings.
+  bool IsEmpty() const { return real_addr_to_mapped_range_.empty(); }
+
+  // Returns an iterator to a MappedRange in |real_addr_to_mapped_range_| that
+  // contains |real_addr|. Returns |real_addr_to_mapped_range_.end()| if no
+  // range contains |real_addr|.
+  MappingMap::const_iterator GetRangeContainingAddress(
       uint64_t real_addr) const;
 
-  // Removes an existing address mapping, given by an iterator pointing to an
-  // element of |mappings_|.
-  void Unmap(MappingList::iterator mapping_iter);
+  // Removes an existing address mapping, releasing its quipper space, and
+  // returns an iterator to the next element in |real_addr_to_mapped_range_|.
+  MappingMap::iterator Unmap(MappingMap::iterator mapping_iter);
+
+  // Returns the usable length of a free gap [gap_start, gap_end), i.e., the
+  // bytes from the first page-aligned address >= gap_start to gap_end.
+  uint64_t GetUsableSize(uint64_t gap_start, uint64_t gap_end) const;
+
+  // Inserts a free gap [gap_start, gap_end) that is not adjacent to any
+  // existing free gap. Empty intervals (gap_start >= gap_end) are ignored.
+  void AddFreeGap(uint64_t gap_start, uint64_t gap_end);
+
+  // Removes |gap_iter| from both |free_gaps_by_addr_| and |free_gaps_by_size_|
+  // and returns an iterator to the next element in |free_gaps_by_addr_|.
+  FreeGapByAddrMap::iterator EraseFreeGap(FreeGapByAddrMap::iterator gap_iter);
+
+  // Releases [start, start + size) back to the free-gap maps, coalescing with
+  // adjacent free gaps if present.
+  void ReleaseFreeSpace(uint64_t start, uint64_t size);
 
   // Given an address, and a nonzero, power-of-two |page_alignment_| value,
   // returns the offset of the address from the start of the page it is on.
@@ -128,12 +168,16 @@ class AddressMapper {
     return addr & (page_alignment_ - 1);
   }
 
-  // Container for all the existing mappings.
-  MappingList mappings_;
-
-  // Maps real addresses to iterators pointing to entries within |mappings_|.
-  // Must maintain a 1:1 entry correspondence with |mappings_|.
+  // Maps real starting addresses to their MappedRange entries.
   MappingMap real_addr_to_mapped_range_;
+
+  // Maximal (coalesced) unmapped intervals [gap_start, gap_end) in quipper
+  // space [0, UINT64_MAX), keyed by gap_start.
+  FreeGapByAddrMap free_gaps_by_addr_;
+
+  // Secondary index over |free_gaps_by_addr_| storing (usable_size, gap_start)
+  // for every free gap with usable_size > 0, enabling O(log N) best-fit lookup.
+  FreeGapBySizeSet free_gaps_by_size_;
 
   // If set to nonzero, use this as a mapping page boundary. If a mapping does
   // not begin at a multiple of this value, the remapped address should be given
