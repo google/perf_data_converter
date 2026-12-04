@@ -479,7 +479,6 @@ cc_library(
     srcs = ["perf_recorder.cc"],
     hdrs = ["perf_recorder.h"],
     deps = [
-        ":binary_data_utils",
         ":compat",
         ":perf_option_parser",
         ":perf_parser",

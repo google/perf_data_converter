@@ -7,23 +7,10 @@
 #include <cstdint>
 #include <ios>
 #include <iterator>
-#include <utility>
-#include <vector>
 
 #include "base/logging.h"
 
 namespace quipper {
-
-AddressMapper::AddressMapper(const AddressMapper& other) {
-  // Copy over most members naively.
-  mappings_ = other.mappings_;
-  page_alignment_ = other.page_alignment_;
-
-  // Reconstruct mapping of real addresses to mapped ranges.
-  for (auto iter = mappings_.begin(); iter != mappings_.end(); ++iter) {
-    real_addr_to_mapped_range_[iter->real_addr] = iter;
-  }
-}
 
 bool AddressMapper::MapWithIDInternal(uint64_t real_addr, uint64_t size,
                                       uint64_t id, uint64_t offset_base,
@@ -48,227 +35,192 @@ bool AddressMapper::MapWithIDInternal(uint64_t real_addr, uint64_t size,
     return false;
   }
 
+  // Check that the mapping can fit in half-open quipper space [0, UINT64_MAX)
+  // once page alignment padding is added, before unmapping overlapping ranges.
+  // The real-space check above allows real_addr + size == 2^64 (ending at
+  // UINT64_MAX), so when 0 < real_addr < page_alignment_ (where page_offset ==
+  // real_addr), size + page_offset would overflow uint64_t to 0.
+  const uint64_t page_offset =
+      page_alignment_ != 0 ? GetAlignedOffset(real_addr) : 0;
+  if (size > UINT64_MAX - page_offset) {
+    DumpToLog();
+    LOG(ERROR) << "Could not find space to map addr=" << std::hex << real_addr
+               << " with size " << std::hex << size;
+    return false;
+  }
+
   MappedRange range;
   range.real_addr = real_addr;
+  range.mapped_addr = 0;
   range.size = size;
   range.id = id;
   range.offset_base = offset_base;
 
-  // Check for collision with an existing mapping. This must be an overlap that
-  // does not result in one range being completely covered by another.
-
-  // First determine the range of mappings that could overlap with the new
-  // mapping in real space.
-
+  // Check for collision with existing mappings in real space.
   // lower_bound returns the first range with starting addr >= |real_addr|. The
-  // preceding range could also possibly overlap with the new range.
-  auto map_iter_start = real_addr_to_mapped_range_.lower_bound(real_addr);
-  if (map_iter_start != real_addr_to_mapped_range_.begin()) --map_iter_start;
-  // lower_bound returns the first range with starting addr beyond the end of
-  // the new mapping range.
-  auto map_iter_end =
-      (real_addr > UINT64_MAX - size)
-          ? real_addr_to_mapped_range_.end()
-          : real_addr_to_mapped_range_.lower_bound(real_addr + size);
+  // preceding range could also overlap with the new range.
+  const uint64_t range_end = real_addr + size - 1;
+  auto map_iter = real_addr_to_mapped_range_.lower_bound(real_addr);
+  if (map_iter != real_addr_to_mapped_range_.begin()) --map_iter;
 
-  std::vector<MappingList::iterator> mappings_to_delete;
-  MappingList::iterator old_range_iter = mappings_.end();
-  for (auto map_iter = map_iter_start; map_iter != map_iter_end; ++map_iter) {
-    auto iter = map_iter->second;
-    if (!iter->Intersects(range)) continue;
-    // Quit if existing ranges that collide aren't supposed to be removed.
-    if (!remove_existing_mappings) return false;
-    if (old_range_iter == mappings_.end() && iter->Covers(range) &&
-        iter->size > range.size) {
-      old_range_iter = iter;
+  while (map_iter != real_addr_to_mapped_range_.end() &&
+         map_iter->first <= range_end) {
+    const MappedRange& existing = map_iter->second;
+    if (!existing.Intersects(range)) {
+      ++map_iter;
       continue;
     }
-    mappings_to_delete.push_back(iter);
+    // Quit if existing ranges that collide aren't supposed to be removed.
+    if (!remove_existing_mappings) return false;
+    // If an existing range strictly covers the new range, split or shrink it to
+    // make room. Because existing ranges are pairwise disjoint, no other range
+    // can intersect |range|.
+    if (existing.Covers(range) && existing.size > range.size) {
+      return SplitAndMap(map_iter, range, allow_unaligned_mappings);
+    }
+    map_iter = Unmap(map_iter);
   }
 
-  for (MappingList::iterator mapping_iter : mappings_to_delete)
-    Unmap(mapping_iter);
-  mappings_to_delete.clear();
+  return AllocateAndInsertRange(range);
+}
 
-  // Otherwise check for this range being covered by another range.  If that
-  // happens, split or reduce the existing range to make room.
-  if (old_range_iter != mappings_.end()) {
-    // Make a copy of the old mapping before removing it.
-    const MappedRange old_range = *old_range_iter;
-    Unmap(old_range_iter);
+bool AddressMapper::SplitAndMap(MappingMap::iterator old_range_iter,
+                                const MappedRange& range,
+                                bool allow_unaligned_mappings) {
+  const MappedRange old_range = old_range_iter->second;
+  const uint64_t gap_before = range.real_addr - old_range.real_addr;
+  const uint64_t gap_after = old_range.size - gap_before - range.size;
 
-    uint64_t gap_before = range.real_addr - old_range.real_addr;
-    uint64_t gap_after =
-        (old_range.real_addr + old_range.size) - (range.real_addr + range.size);
+  // If the new mapping is not aligned to a page boundary at either split point,
+  // splitting requires moving the surviving portions to new page boundaries,
+  // which is only allowed when |allow_unaligned_mappings| is true (e.g. fake
+  // JIT events for dynamically generated code).
+  const bool is_aligned_split =
+      page_alignment_ == 0 ||
+      ((gap_before == 0 || GetAlignedOffset(range.real_addr) == 0) &&
+       (gap_after == 0 || GetAlignedOffset(range.real_addr + range.size) == 0));
 
-    // If the new mapping is not aligned to a page boundary at either its start
-    // or end, it will require the end of the old mapping range to be moved,
-    // which is not allowed. Fake JIT events can map non-page-aligned addresses
-    // for dynamically generated code.
-    if (!allow_unaligned_mappings && page_alignment_) {
-      uint64_t page_offset_start = GetAlignedOffset(range.real_addr);
-      uint64_t page_offset_end = GetAlignedOffset(range.real_addr + range.size);
-      if ((gap_before && page_offset_start) || (gap_after && page_offset_end)) {
-        LOG(ERROR) << "Split mapping must result in page-aligned mappings.";
-        return false;
-      }
+  if (!is_aligned_split && !allow_unaligned_mappings) {
+    LOG(ERROR) << "Split mapping must result in page-aligned mappings.";
+    return false;
+  }
+
+  MappedRange head = old_range;
+  head.size = gap_before;
+
+  MappedRange tail = old_range;
+  if (gap_after > 0) {
+    tail.real_addr = range.real_addr + range.size;
+    tail.mapped_addr = old_range.mapped_addr + gap_before + range.size;
+    tail.size = gap_after;
+    tail.offset_base = old_range.offset_base + gap_before + range.size;
+  }
+
+  // When the split boundaries are page-aligned (or page_alignment_ == 0), the
+  // resulting pieces fit in place inside |old_range|'s existing quipper space.
+  if (is_aligned_split) {
+    real_addr_to_mapped_range_.erase(old_range_iter);
+    if (gap_before > 0) {
+      real_addr_to_mapped_range_.emplace(head.real_addr, head);
     }
-
-    // Split the existing old range and insert the new range:
-    if (gap_before) {
-      if (!MapWithIDInternal(old_range.real_addr, gap_before, old_range.id,
-                             old_range.offset_base, false, false)) {
-        LOG(ERROR) << "Could not map old range from " << std::hex
-                   << old_range.real_addr << " to "
-                   << old_range.real_addr + gap_before;
-        return false;
-      }
+    MappedRange middle = range;
+    middle.mapped_addr = old_range.mapped_addr + gap_before;
+    real_addr_to_mapped_range_.emplace(middle.real_addr, middle);
+    if (gap_after > 0) {
+      real_addr_to_mapped_range_.emplace(tail.real_addr, tail);
     }
-
-    if (!MapWithIDInternal(range.real_addr, range.size, id, offset_base, false,
-                           false)) {
-      LOG(ERROR) << "Could not map new range at " << std::hex << range.real_addr
-                 << " to " << range.real_addr + range.size << " over old range";
-      return false;
-    }
-
-    if (gap_after) {
-      if (!MapWithIDInternal(
-              range.real_addr + range.size, gap_after, old_range.id,
-              old_range.offset_base + gap_before + range.size, false, false)) {
-        LOG(ERROR) << "Could not map old range from " << std::hex
-                   << old_range.real_addr << " to "
-                   << old_range.real_addr + gap_before;
-        return false;
-      }
-    }
-
     return true;
   }
 
-  // Now search for a location for the new range.  It should be in the first
-  // free block in quipper space.
+  // Misaligned split with |allow_unaligned_mappings|: release |old_range| and
+  // allocate fresh page-aligned quipper space for each piece.
+  Unmap(old_range_iter);
 
-  uint64_t page_offset =
-      page_alignment_ ? GetAlignedOffset(range.real_addr) : 0;
-
-  // If there is no existing mapping, add it to the beginning of quipper space.
-  if (IsEmpty()) {
-    range.mapped_addr = page_offset;
-    range.unmapped_space_after = UINT64_MAX - range.size - page_offset;
-    mappings_.push_back(range);
-    real_addr_to_mapped_range_.insert(
-        std::make_pair(range.real_addr, mappings_.begin()));
-    return true;
+  if (gap_before > 0 && !AllocateAndInsertRange(head)) {
+    LOG(ERROR) << "Could not map old range from " << std::hex << head.real_addr
+               << " to " << head.real_addr + head.size;
+    return false;
+  }
+  if (!AllocateAndInsertRange(range)) {
+    LOG(ERROR) << "Could not map new range at " << std::hex << range.real_addr
+               << " to " << range.real_addr + range.size << " over old range";
+    return false;
+  }
+  if (gap_after > 0 && !AllocateAndInsertRange(tail)) {
+    LOG(ERROR) << "Could not map old range from " << std::hex << tail.real_addr
+               << " to " << tail.real_addr + tail.size;
+    return false;
   }
 
-  // If there is space before the first mapped range in quipper space, use it.
-  if (mappings_.begin()->mapped_addr >= range.size + page_offset) {
-    range.mapped_addr = page_offset;
-    range.unmapped_space_after =
-        mappings_.begin()->mapped_addr - range.size - page_offset;
-    mappings_.push_front(range);
-    MappingList::iterator iter = mappings_.begin();
-    real_addr_to_mapped_range_.insert(std::make_pair(range.real_addr, iter));
-    return true;
+  return true;
+}
+
+bool AddressMapper::AllocateAndInsertRange(MappedRange range) {
+  const uint64_t page_offset =
+      page_alignment_ != 0 ? GetAlignedOffset(range.real_addr) : 0;
+  if (range.size > UINT64_MAX - page_offset) {
+    DumpToLog();
+    LOG(ERROR) << "Could not find space to map addr=" << std::hex
+               << range.real_addr << " with size " << std::hex << range.size;
+    return false;
+  }
+  const uint64_t required_size = range.size + page_offset;
+
+  // Find the smallest free gap whose usable (aligned) length fits the range.
+  auto size_iter =
+      free_gaps_by_size_.lower_bound(FreeGapSizeKey{required_size, 0});
+  if (size_iter == free_gaps_by_size_.end()) {
+    DumpToLog();
+    LOG(ERROR) << "Could not find space to map addr=" << std::hex
+               << range.real_addr << " with size " << std::hex << range.size;
+    return false;
   }
 
-  // Helper function that tries adding the new range after the range in 'iter'.
-  // It returns true if successfully adding the range, otherwise returns false.
-  auto try_add_range_after = [&](MappingList::iterator iter) {
-    MappedRange& existing_mapping = *iter;
-    if (page_alignment_) {
-      uint64_t end_of_existing_mapping =
-          existing_mapping.mapped_addr + existing_mapping.size;
-
-      // Find next page boundary after end of this existing mapping.
-      uint64_t existing_page_offset = GetAlignedOffset(end_of_existing_mapping);
-      uint64_t next_page_boundary =
-          existing_page_offset
-              ? end_of_existing_mapping - existing_page_offset + page_alignment_
-              : end_of_existing_mapping;
-      // Compute where the new mapping would end if it were aligned to this
-      // page boundary.
-      uint64_t mapping_offset = GetAlignedOffset(range.real_addr);
-      uint64_t end_of_new_mapping =
-          next_page_boundary + mapping_offset + range.size;
-      uint64_t end_of_unmapped_space_after =
-          end_of_existing_mapping + existing_mapping.unmapped_space_after;
-
-      // Check if there's enough room in the unmapped space following the
-      // current existing mapping for the page-aligned mapping.
-      if (end_of_new_mapping > end_of_unmapped_space_after) {
-        return false;
-      }
-
-      range.mapped_addr = next_page_boundary + mapping_offset;
-      range.unmapped_space_after =
-          end_of_unmapped_space_after - end_of_new_mapping;
-      existing_mapping.unmapped_space_after =
-          range.mapped_addr - end_of_existing_mapping;
-    } else {
-      if (existing_mapping.unmapped_space_after < range.size) {
-        return false;
-      }
-      // Insert the new mapping range immediately after the existing one.
-      range.mapped_addr = existing_mapping.mapped_addr + existing_mapping.size;
-      range.unmapped_space_after =
-          existing_mapping.unmapped_space_after - range.size;
-      existing_mapping.unmapped_space_after = 0;
-    }
-
-    mappings_.insert(++iter, range);
-    --iter;
-    real_addr_to_mapped_range_.insert(std::make_pair(range.real_addr, iter));
-    return true;
-  };
-
-  // When we have more than 10K mmaps/ranges in the list, we don't want to
-  // linearly scan the list to figure out which page can fit the new range. We
-  // just simply try the page of the last range in the list. We are not aiming
-  // to generate the optimal (most compact) pages layout here, so just using the
-  // last range is good enough. Having UINT64_MAX "after space" gives us the
-  // confidence that this hueristic will not use up the space.
-
-  // TODO(b/420931141): Remove if we want a better solution.
-  if (mappings_.size() >= 10000) {
-    return try_add_range_after(std::prev(mappings_.end()));
+  const uint64_t usable_size = size_iter->usable_size;
+  const uint64_t gap_start = size_iter->gap_start;
+  auto addr_iter = free_gaps_by_addr_.find(gap_start);
+  if (addr_iter == free_gaps_by_addr_.end()) {
+    LOG(ERROR) << "Missing free gap starting at 0x" << std::hex << gap_start;
+    return false;
   }
-
-  // Otherwise, search through the existing mappings for a free block after one
-  // of them.
-  for (auto iter = mappings_.begin(); iter != mappings_.end(); ++iter) {
-    if (try_add_range_after(iter)) {
-      return true;
-    }
+  const uint64_t gap_end = addr_iter->second;
+  if (gap_end < gap_start || gap_end - gap_start < usable_size) {
+    LOG(ERROR) << "Inconsistent free gap [0x" << std::hex << gap_start << ", 0x"
+               << gap_end << ") for usable size 0x" << usable_size;
+    return false;
   }
+  free_gaps_by_size_.erase(size_iter);
+  free_gaps_by_addr_.erase(addr_iter);
 
-  // If it still hasn't succeeded in mapping, it means there is no free space in
-  // quipper space large enough for a mapping of this size.
-  DumpToLog();
-  LOG(ERROR) << "Could not find space to map addr=" << std::hex << real_addr
-             << " with size " << std::hex << size;
-  return false;
+  const uint64_t aligned_start = gap_end - usable_size;
+  range.mapped_addr = aligned_start + page_offset;
+  const uint64_t mapped_end = range.mapped_addr + range.size;
+
+  // Re-insert any remaining unmapped slivers before and after the new mapping.
+  AddFreeGap(gap_start, range.mapped_addr);
+  AddFreeGap(mapped_end, gap_end);
+
+  real_addr_to_mapped_range_.emplace(range.real_addr, range);
+  return true;
 }
 
 void AddressMapper::DumpToLog() const {
-  MappingList::const_iterator it;
-  for (it = mappings_.begin(); it != mappings_.end(); ++it) {
-    LOG(INFO) << " real_addr: 0x" << std::hex << it->real_addr << " mapped: 0x"
-              << std::hex << it->mapped_addr << " base: 0x" << std::hex
-              << it->mapped_addr << " id: 0x" << std::hex << it->id
-              << " size: 0x" << std::hex << it->size;
+  for (const auto& entry : real_addr_to_mapped_range_) {
+    const MappedRange& range = entry.second;
+    LOG(INFO) << " real_addr: 0x" << std::hex << range.real_addr
+              << " mapped: 0x" << std::hex << range.mapped_addr << " base: 0x"
+              << std::hex << range.mapped_addr << " id: 0x" << std::hex
+              << range.id << " size: 0x" << std::hex << range.size;
   }
 }
 
 // Looks up |real_addr| and returns the mapped address.
 bool AddressMapper::GetMappedAddress(uint64_t real_addr,
                                      uint64_t* mapped_addr) const {
-  AddressMapper::MappingList::const_iterator iter =
-      GetRangeContainingAddress(real_addr);
-  if (iter == mappings_.end()) return false;
+  MappingMap::const_iterator iter = GetRangeContainingAddress(real_addr);
+  if (iter == real_addr_to_mapped_range_.end()) return false;
 
-  *mapped_addr = iter->mapped_addr + real_addr - iter->real_addr;
+  *mapped_addr = iter->second.mapped_addr + real_addr - iter->second.real_addr;
   return true;
 }
 
@@ -278,30 +230,76 @@ bool AddressMapper::GetMappedAddressIDAndOffset(uint64_t real_addr,
                                                 uint64_t* mapped_addr,
                                                 uint64_t* id,
                                                 uint64_t* offset) const {
-  AddressMapper::MappingList::const_iterator iter =
-      GetRangeContainingAddress(real_addr);
-  if (iter == mappings_.end()) return false;
+  MappingMap::const_iterator iter = GetRangeContainingAddress(real_addr);
+  if (iter == real_addr_to_mapped_range_.end()) return false;
 
-  *mapped_addr = real_addr - iter->real_addr + iter->mapped_addr;
-  *id = iter->id;
-  *offset = real_addr - iter->real_addr + iter->offset_base;
+  const MappedRange& range = iter->second;
+  *mapped_addr = real_addr - range.real_addr + range.mapped_addr;
+  *id = range.id;
+  *offset = real_addr - range.real_addr + range.offset_base;
   return true;
 }
 
-void AddressMapper::Unmap(MappingList::iterator mapping_iter) {
-  // Add the freed up space to the free space counter of the previous
-  // mapped region, if it exists.
-  if (mapping_iter != mappings_.begin()) {
-    const MappedRange& range = *mapping_iter;
-    MappingList::iterator previous_range_iter = std::prev(mapping_iter);
-    previous_range_iter->unmapped_space_after +=
-        range.size + range.unmapped_space_after;
-  }
-  real_addr_to_mapped_range_.erase(mapping_iter->real_addr);
-  mappings_.erase(mapping_iter);
+AddressMapper::MappingMap::iterator AddressMapper::Unmap(
+    MappingMap::iterator mapping_iter) {
+  const uint64_t mapped_addr = mapping_iter->second.mapped_addr;
+  const uint64_t size = mapping_iter->second.size;
+  MappingMap::iterator next_iter =
+      real_addr_to_mapped_range_.erase(mapping_iter);
+  ReleaseFreeSpace(mapped_addr, size);
+  return next_iter;
 }
 
-AddressMapper::MappingList::const_iterator
+uint64_t AddressMapper::GetUsableSize(uint64_t gap_start,
+                                      uint64_t gap_end) const {
+  if (gap_start >= gap_end) return 0;
+  const uint64_t gap_size = gap_end - gap_start;
+  if (page_alignment_ == 0) return gap_size;
+  const uint64_t page_offset = GetAlignedOffset(gap_start);
+  if (page_offset == 0) return gap_size;
+  const uint64_t alignment_padding = page_alignment_ - page_offset;
+  if (gap_size <= alignment_padding) return 0;
+  return gap_size - alignment_padding;
+}
+
+void AddressMapper::AddFreeGap(uint64_t gap_start, uint64_t gap_end) {
+  if (gap_start >= gap_end) return;
+  free_gaps_by_addr_.emplace(gap_start, gap_end);
+  const uint64_t usable_size = GetUsableSize(gap_start, gap_end);
+  if (usable_size > 0) {
+    free_gaps_by_size_.insert(FreeGapSizeKey{usable_size, gap_start});
+  }
+}
+
+AddressMapper::FreeGapByAddrMap::iterator AddressMapper::EraseFreeGap(
+    FreeGapByAddrMap::iterator gap_iter) {
+  const uint64_t usable_size = GetUsableSize(gap_iter->first, gap_iter->second);
+  if (usable_size > 0) {
+    free_gaps_by_size_.erase(FreeGapSizeKey{usable_size, gap_iter->first});
+  }
+  return free_gaps_by_addr_.erase(gap_iter);
+}
+
+void AddressMapper::ReleaseFreeSpace(uint64_t start, uint64_t size) {
+  uint64_t new_start = start;
+  uint64_t new_end = start + size;
+
+  auto next = free_gaps_by_addr_.lower_bound(start);
+  if (next != free_gaps_by_addr_.begin()) {
+    auto prev = std::prev(next);
+    if (prev->second == start) {
+      new_start = prev->first;
+      next = EraseFreeGap(prev);
+    }
+  }
+  if (next != free_gaps_by_addr_.end() && next->first == new_end) {
+    new_end = next->second;
+    EraseFreeGap(next);
+  }
+  AddFreeGap(new_start, new_end);
+}
+
+AddressMapper::MappingMap::const_iterator
 AddressMapper::GetRangeContainingAddress(uint64_t real_addr) const {
   // Find the first range that has a higher real address than the given one.
   MappingMap::const_iterator target_map_iter =
@@ -310,15 +308,16 @@ AddressMapper::GetRangeContainingAddress(uint64_t real_addr) const {
   if (target_map_iter == real_addr_to_mapped_range_.begin()) {
     // The lowest real address in existing mappings is higher than the new
     // mapping address, so |real_addr| does not fall into any mapping.
-    return mappings_.end();
+    return real_addr_to_mapped_range_.end();
   }
 
   // Otherwise, the previous mapping could possibly contain |real_addr|.
   --target_map_iter;
-  MappingList::const_iterator list_iter = target_map_iter->second;
-  if (!list_iter->ContainsAddress(real_addr)) return mappings_.end();
+  if (!target_map_iter->second.ContainsAddress(real_addr)) {
+    return real_addr_to_mapped_range_.end();
+  }
 
-  return list_iter;
+  return target_map_iter;
 }
 
 }  // namespace quipper

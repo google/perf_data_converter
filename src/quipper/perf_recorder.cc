@@ -4,14 +4,12 @@
 
 #include "perf_recorder.h"
 
-#include <algorithm>
-#include <cstdio>
-#include <cstring>
+#include <optional>
 #include <sstream>
+#include <string>
 #include <vector>
 
 #include "base/logging.h"
-#include "binary_data_utils.h"
 #include "compat/proto.h"
 #include "perf_option_parser.h"
 #include "perf_parser.h"
@@ -22,10 +20,6 @@
 namespace quipper {
 
 namespace {
-
-// Supported perf subcommands.
-const char kPerfRecordCommand[] = "record";
-const char kPerfInjectCommand[] = "inject";
 
 // Reads a perf data file and converts it to a PerfDataProto, which is stored as
 // a serialized string in |output_string|. Returns true on success.
@@ -48,17 +42,6 @@ bool ParsePerfDataFileToString(const std::string& filename,
          perf_data.SerializeToString(output_string);
 }
 
-// Checks if the perf record events include cs_etm.
-bool IsRecordingETM(const std::vector<std::string>& perf_args) {
-  for (auto it = perf_args.begin(); it != perf_args.end(); ++it) {
-    if (*it != "-e") continue;
-    ++it;
-    if (it == perf_args.end()) return false;
-    if (it->find("cs_etm") != std::string::npos) return true;
-  }
-  return false;
-}
-
 }  // namespace
 
 PerfRecorder::PerfRecorder() : PerfRecorder({"/usr/bin/perf"}) {}
@@ -67,30 +50,37 @@ PerfRecorder::PerfRecorder(const std::vector<std::string>& perf_binary_command)
     : perf_binary_command_(perf_binary_command) {}
 
 // Assemble the full command line:
-// - Replace "perf" in |perf_args[0]| with |perf_binary_command_| to
-//   guarantee we're running a binary we believe we can trust.
-// - Add our own paramters.
+// - Replace "perf" with |perf_binary_command_| to guarantee we run a binary
+//   we trust.
+// - Place quipper's own trusted flags before canonicalized caller options.
 std::vector<std::string> PerfRecorder::FullPerfCommand(
-    const std::vector<std::string>& perf_args, const double time_sec,
-    const ScopedTempFile& output_file) {
-  const std::string& perf_type = perf_args[1];
-
+    const ParsedPerfCommand& parsed, const double time_sec,
+    const ScopedTempFile& output_file,
+    const ScopedTempFile* inject_input_file) {
   std::vector<std::string> full_perf_args(perf_binary_command_);
-  full_perf_args.insert(full_perf_args.end(),
-                        perf_args.begin() + 1,  // skip "perf"
-                        perf_args.end());
-  full_perf_args.insert(full_perf_args.end(), {"-o", output_file.path()});
+  full_perf_args.emplace_back(PerfSubcommandName(parsed.subcommand));
+  full_perf_args.emplace_back("-o");
+  full_perf_args.emplace_back(output_file.path());
 
-  if (perf_type != kPerfInjectCommand) {
+  if (parsed.subcommand == PerfSubcommand::kInject) {
+    // We use sudo for all commands and perf inject may complain about the input
+    // file not being owned by current user or root.
+    full_perf_args.emplace_back("-f");
+    if (inject_input_file != nullptr) {
+      full_perf_args.emplace_back("-i");
+      full_perf_args.emplace_back(inject_input_file->path());
+    }
+  }
+
+  full_perf_args.insert(full_perf_args.end(), parsed.canonical_options.begin(),
+                        parsed.canonical_options.end());
+
+  if (parsed.subcommand != PerfSubcommand::kInject) {
     // Append the sleep command to run perf for |time_sec| seconds.
     std::stringstream time_string;
     time_string << time_sec;
     full_perf_args.insert(full_perf_args.end(),
                           {"--", "sleep", time_string.str()});
-  } else {
-    // We use sudo for all commands and perf inject may complain about the input
-    // file is not owned by current user or root.
-    full_perf_args.emplace_back("-f");
   }
   return full_perf_args;
 }
@@ -98,27 +88,26 @@ std::vector<std::string> PerfRecorder::FullPerfCommand(
 bool PerfRecorder::RunCommandAndGetSerializedOutput(
     const std::vector<std::string>& perf_args, const double time_sec,
     const std::vector<std::string>& inject_args, std::string* output_string) {
-  if (!ValidatePerfCommandLine(perf_args)) {
+  std::optional<ParsedPerfCommand> parsed = ParsePerfCommandLine(perf_args);
+  if (!parsed.has_value()) {
     LOG(ERROR) << "Perf arguments are not safe to run";
     return false;
   }
 
-  // ValidatePerfCommandLine should have checked perf_args[0] == "perf", and
-  // that perf_args[1] is a supported sub-command ("record").
-  const std::string& perf_type = perf_args[1];
-
-  if (perf_type != kPerfRecordCommand) {
-    LOG(ERROR) << "Unsupported perf subcommand: " << perf_type;
+  if (parsed->subcommand != PerfSubcommand::kRecord) {
+    LOG(ERROR) << "Unsupported perf subcommand: "
+               << PerfSubcommandName(parsed->subcommand);
     return false;
   }
 
-  if (IsRecordingETM(perf_args) && inject_args.empty()) {
+  if (parsed->has_etm_event && inject_args.empty()) {
     LOG(ERROR) << "--inject_args must be provided when recording ETM";
     return false;
   }
 
   ScopedTempFile output_file;
-  auto full_perf_args = FullPerfCommand(perf_args, time_sec, output_file);
+  std::vector<std::string> full_perf_args =
+      FullPerfCommand(*parsed, time_sec, output_file, nullptr);
 
   // The perf command writes the output to a file, so ignore stdout.
   int status = RunCommand(full_perf_args, nullptr);
@@ -132,22 +121,23 @@ bool PerfRecorder::RunCommandAndGetSerializedOutput(
   }
 
   // If provided, run perf inject on the previous output of perf.
-  if (!ValidatePerfCommandLine(inject_args)) {
+  std::optional<ParsedPerfCommand> parsed_inject =
+      ParsePerfCommandLine(inject_args);
+  if (!parsed_inject.has_value()) {
     LOG(ERROR) << "Perf inject arguments are not safe to run";
     return false;
   }
 
-  const std::string& inject_command = inject_args[1];
-  if (inject_command != kPerfInjectCommand) {
+  if (parsed_inject->subcommand != PerfSubcommand::kInject) {
     LOG(ERROR) << "Unsupported perf subcommand for perf inject: "
-               << inject_command;
+               << PerfSubcommandName(parsed_inject->subcommand);
     return false;
   }
+
   ScopedTempFile& inject_input = output_file;
   ScopedTempFile inject_output;
-  auto full_inject_args = FullPerfCommand(inject_args, 0, inject_output);
-  full_inject_args.emplace_back("-i");
-  full_inject_args.emplace_back(inject_input.path());
+  std::vector<std::string> full_inject_args =
+      FullPerfCommand(*parsed_inject, 0, inject_output, &inject_input);
   status = RunCommand(full_inject_args, nullptr);
   if (status != 0) {
     PLOG(ERROR) << "perf inject failed with status: " << status << ", Error";

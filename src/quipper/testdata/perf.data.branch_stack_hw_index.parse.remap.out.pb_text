@@ -24334,7 +24334,7 @@ events {
   mmap_event {
     pid: 1639
     tid: 1639
-    start: 6422528
+    start: 10424320
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libcras.so.0.0.0"
@@ -24366,7 +24366,7 @@ events {
   mmap_event {
     pid: 1639
     tid: 1639
-    start: 6979584
+    start: 10481664
     len: 487424
     pgoff: 0
     filename: "/usr/lib/libasound.so.2.0.0"
@@ -24398,7 +24398,7 @@ events {
   mmap_event {
     pid: 1639
     tid: 1639
-    start: 7467008
+    start: 10969088
     len: 270336
     pgoff: 0
     filename: "/usr/lib/libgestures.so.0"
@@ -24430,7 +24430,7 @@ events {
   mmap_event {
     pid: 1639
     tid: 1639
-    start: 6479872
+    start: 6402048
     len: 20480
     pgoff: 0
     filename: "/usr/lib/libevdev-cros.so.0"
@@ -24462,7 +24462,7 @@ events {
   mmap_event {
     pid: 1639
     tid: 1639
-    start: 6500352
+    start: 6422528
     len: 32768
     pgoff: 0
     filename: "/usr/lib/libminigbm.so.1.0.0"
@@ -24494,7 +24494,7 @@ events {
   mmap_event {
     pid: 1639
     tid: 1639
-    start: 7737344
+    start: 11239424
     len: 180224
     pgoff: 0
     filename: "/usr/lib/libxkbcommon.so.0.0.0"
@@ -24526,7 +24526,7 @@ events {
   mmap_event {
     pid: 1639
     tid: 1639
-    start: 6533120
+    start: 6455296
     len: 4096
     pgoff: 0
     filename: "/usr/lib/libsync.so"
@@ -24558,7 +24558,7 @@ events {
   mmap_event {
     pid: 1639
     tid: 1639
-    start: 6537216
+    start: 6459392
     len: 53248
     pgoff: 0
     filename: "/usr/lib/libdrm.so.2.4.0"
@@ -24590,7 +24590,7 @@ events {
   mmap_event {
     pid: 1639
     tid: 1639
-    start: 7917568
+    start: 11419648
     len: 180224
     pgoff: 0
     filename: "/usr/lib/libfontconfig.so.1.11.1"
@@ -24622,7 +24622,7 @@ events {
   mmap_event {
     pid: 1639
     tid: 1639
-    start: 8097792
+    start: 6512640
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libexpat.so.1.8.6"
@@ -24654,7 +24654,7 @@ events {
   mmap_event {
     pid: 1639
     tid: 1639
-    start: 8175616
+    start: 11599872
     len: 323584
     pgoff: 0
     filename: "/usr/lib/libcups.so.2"
@@ -24686,7 +24686,7 @@ events {
   mmap_event {
     pid: 1639
     tid: 1639
-    start: 8499200
+    start: 11923456
     len: 139264
     pgoff: 0
     filename: "/usr/lib/libnspr4.so"
@@ -24718,7 +24718,7 @@ events {
   mmap_event {
     pid: 1639
     tid: 1639
-    start: 8638464
+    start: 12062720
     len: 90112
     pgoff: 0
     filename: "/usr/lib/libnssutil3.so"
@@ -24750,7 +24750,7 @@ events {
   mmap_event {
     pid: 1639
     tid: 1639
-    start: 8728576
+    start: 12152832
     len: 630784
     pgoff: 0
     filename: "/usr/lib/libnss3.so"
@@ -24782,7 +24782,7 @@ events {
   mmap_event {
     pid: 1639
     tid: 1639
-    start: 9359360
+    start: 13561856
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libsmime3.so"
@@ -24814,7 +24814,7 @@ events {
   mmap_event {
     pid: 1639
     tid: 1639
-    start: 9437184
+    start: 13639680
     len: 69632
     pgoff: 0
     filename: "/lib/libpthread-2.33.so"
@@ -24846,7 +24846,7 @@ events {
   mmap_event {
     pid: 1639
     tid: 1639
-    start: 6598656
+    start: 13770752
     len: 8192
     pgoff: 0
     filename: "/lib/libdl-2.33.so"
@@ -24878,7 +24878,7 @@ events {
   mmap_event {
     pid: 1639
     tid: 1639
-    start: 9568256
+    start: 13160448
     len: 114688
     pgoff: 0
     filename: "/lib/ld-2.33.so"
@@ -24910,7 +24910,7 @@ events {
   mmap_event {
     pid: 1639
     tid: 1639
-    start: 6606848
+    start: 6590464
     len: 4096
     pgoff: 0
     filename: "[vdso]"
@@ -27069,7 +27069,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 9682944
+    start: 13275136
     len: 126976
     pgoff: 0
     filename: "/usr/lib/libpng16.so.16.37.0"
@@ -27101,7 +27101,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 9809920
+    start: 12783616
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libgmp.so.10.4.1"
@@ -27133,7 +27133,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 10092544
+    start: 13840384
     len: 225280
     pgoff: 0
     filename: "/usr/lib/libhogweed.so.6.4"
@@ -27165,7 +27165,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 10317824
+    start: 14065664
     len: 208896
     pgoff: 0
     filename: "/usr/lib/libnettle.so.8.4"
@@ -27197,7 +27197,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 0
+    start: 13709312
     len: 40960
     pgoff: 0
     filename: "/usr/lib/libtasn1.so.6.5.5"
@@ -27229,7 +27229,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 10526720
+    start: 6979584
     len: 1404928
     pgoff: 0
     filename: "/usr/lib/libunistring.so.2.1.0"
@@ -27261,7 +27261,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 11931648
+    start: 14274560
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libidn2.so.0.3.7"
@@ -27293,7 +27293,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 40960
+    start: 13066240
     len: 49152
     pgoff: 0
     filename: "/usr/lib/libgcc_s.so.1"
@@ -27325,7 +27325,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 6610944
+    start: 13115392
     len: 20480
     pgoff: 0
     filename: "/lib/librt-2.33.so"
@@ -27357,7 +27357,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 12214272
+    start: 14557184
     len: 151552
     pgoff: 0
     filename: "/usr/lib/libjsoncpp.so.23"
@@ -27389,7 +27389,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 12365824
+    start: 6594560
     len: 20480
     pgoff: 0
     filename: "/usr/lib/libuuid.so.1.3.0"
@@ -27421,7 +27421,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 12386304
+    start: 8384512
     len: 335872
     pgoff: 0
     filename: "/usr/lib/libfreetype.so.6.16.0"
@@ -27453,7 +27453,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 12722176
+    start: 13402112
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libz.so.1.2.11"
@@ -27485,7 +27485,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 13561856
+    start: 8720384
     len: 1150976
     pgoff: 0
     filename: "/usr/lib/libgnutls.so.30.29.1"
@@ -27517,7 +27517,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 90112
+    start: 13135872
     len: 8192
     pgoff: 0
     filename: "/usr/lib/libplds4.so"
@@ -27549,7 +27549,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 12779520
+    start: 13750272
     len: 12288
     pgoff: 0
     filename: "/usr/lib/libplc4.so"
@@ -27613,7 +27613,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 12791808
+    start: 14708736
     len: 106496
     pgoff: 0
     filename: "/usr/lib/libc++abi.so.1.0"
@@ -27709,7 +27709,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 12898304
+    start: 13459456
     len: 24576
     pgoff: 0
     filename: "/usr/lib/libffi.so.6.0.2"
@@ -27773,7 +27773,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 12922880
+    start: 9871360
     len: 196608
     pgoff: 0
     filename: "/usr/lib/libdbus-1.so.3.19.13"
@@ -27837,7 +27837,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 13160448
+    start: 0
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libcras.so.0.0.0"
@@ -27901,7 +27901,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 13217792
+    start: 10067968
     len: 270336
     pgoff: 0
     filename: "/usr/lib/libgestures.so.0"
@@ -27933,7 +27933,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 13119488
+    start: 57344
     len: 20480
     pgoff: 0
     filename: "/usr/lib/libevdev-cros.so.0"
@@ -27965,7 +27965,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 14712832
+    start: 10338304
     len: 32768
     pgoff: 0
     filename: "/usr/lib/libminigbm.so.1.0.0"
@@ -27997,7 +27997,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 14745600
+    start: 14815232
     len: 180224
     pgoff: 0
     filename: "/usr/lib/libxkbcommon.so.0.0.0"
@@ -28029,7 +28029,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 98304
+    start: 13144064
     len: 4096
     pgoff: 0
     filename: "/usr/lib/libsync.so"
@@ -28061,7 +28061,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 14925824
+    start: 216178688
     len: 53248
     pgoff: 0
     filename: "/usr/lib/libdrm.so.2.4.0"
@@ -28093,7 +28093,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 216178688
+    start: 216231936
     len: 180224
     pgoff: 0
     filename: "/usr/lib/libfontconfig.so.1.11.1"
@@ -28125,7 +28125,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 216358912
+    start: 216412160
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libexpat.so.1.8.6"
@@ -28157,7 +28157,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 216436736
+    start: 216489984
     len: 323584
     pgoff: 0
     filename: "/usr/lib/libcups.so.2"
@@ -28189,7 +28189,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 216760320
+    start: 216813568
     len: 139264
     pgoff: 0
     filename: "/usr/lib/libnspr4.so"
@@ -28221,7 +28221,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 216899584
+    start: 216952832
     len: 90112
     pgoff: 0
     filename: "/usr/lib/libnssutil3.so"
@@ -28253,7 +28253,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 216989696
+    start: 217042944
     len: 630784
     pgoff: 0
     filename: "/usr/lib/libnss3.so"
@@ -28285,7 +28285,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 217620480
+    start: 217673728
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libsmime3.so"
@@ -28317,7 +28317,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 217698304
+    start: 217751552
     len: 69632
     pgoff: 0
     filename: "/lib/libpthread-2.33.so"
@@ -28349,7 +28349,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 13139968
+    start: 13484032
     len: 8192
     pgoff: 0
     filename: "/lib/libdl-2.33.so"
@@ -28381,7 +28381,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 217767936
+    start: 217821184
     len: 114688
     pgoff: 0
     filename: "/lib/ld-2.33.so"
@@ -28413,7 +28413,7 @@ events {
   mmap_event {
     pid: 1658
     tid: 1658
-    start: 13488128
+    start: 14995456
     len: 4096
     pgoff: 0
     filename: "[vdso]"
@@ -28582,7 +28582,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 9682944
+    start: 13275136
     len: 126976
     pgoff: 0
     filename: "/usr/lib/libpng16.so.16.37.0"
@@ -28614,7 +28614,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 9809920
+    start: 12783616
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libgmp.so.10.4.1"
@@ -28646,7 +28646,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 10092544
+    start: 13840384
     len: 225280
     pgoff: 0
     filename: "/usr/lib/libhogweed.so.6.4"
@@ -28678,7 +28678,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 10317824
+    start: 14065664
     len: 208896
     pgoff: 0
     filename: "/usr/lib/libnettle.so.8.4"
@@ -28710,7 +28710,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 10526720
+    start: 13709312
     len: 40960
     pgoff: 0
     filename: "/usr/lib/libtasn1.so.6.5.5"
@@ -28742,7 +28742,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 10567680
+    start: 6979584
     len: 1404928
     pgoff: 0
     filename: "/usr/lib/libunistring.so.2.1.0"
@@ -28774,7 +28774,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 11972608
+    start: 14274560
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libidn2.so.0.3.7"
@@ -28806,7 +28806,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 12255232
+    start: 13066240
     len: 49152
     pgoff: 0
     filename: "/usr/lib/libgcc_s.so.1"
@@ -28838,7 +28838,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 6610944
+    start: 13115392
     len: 20480
     pgoff: 0
     filename: "/lib/librt-2.33.so"
@@ -28870,7 +28870,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 12304384
+    start: 14557184
     len: 151552
     pgoff: 0
     filename: "/usr/lib/libjsoncpp.so.23"
@@ -28902,7 +28902,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 12455936
+    start: 6594560
     len: 20480
     pgoff: 0
     filename: "/usr/lib/libuuid.so.1.3.0"
@@ -28934,7 +28934,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 12476416
+    start: 8384512
     len: 335872
     pgoff: 0
     filename: "/usr/lib/libfreetype.so.6.16.0"
@@ -28966,7 +28966,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 12812288
+    start: 13402112
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libz.so.1.2.11"
@@ -28998,7 +28998,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 13561856
+    start: 8720384
     len: 1150976
     pgoff: 0
     filename: "/usr/lib/libgnutls.so.30.29.1"
@@ -29030,7 +29030,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 12869632
+    start: 13135872
     len: 8192
     pgoff: 0
     filename: "/usr/lib/libplds4.so"
@@ -29062,7 +29062,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 12877824
+    start: 13750272
     len: 12288
     pgoff: 0
     filename: "/usr/lib/libplc4.so"
@@ -29126,7 +29126,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 12890112
+    start: 14708736
     len: 106496
     pgoff: 0
     filename: "/usr/lib/libc++abi.so.1.0"
@@ -29222,7 +29222,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 13115392
+    start: 183046144
     len: 24576
     pgoff: 0
     filename: "/usr/lib/libffi.so.6.0.2"
@@ -29286,7 +29286,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 13160448
+    start: 9871360
     len: 196608
     pgoff: 0
     filename: "/usr/lib/libdbus-1.so.3.19.13"
@@ -29350,7 +29350,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 13357056
+    start: 14815232
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libcras.so.0.0.0"
@@ -29414,7 +29414,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 14712832
+    start: 10067968
     len: 270336
     pgoff: 0
     filename: "/usr/lib/libgestures.so.0"
@@ -29446,7 +29446,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 13414400
+    start: 13459456
     len: 20480
     pgoff: 0
     filename: "/usr/lib/libevdev-cros.so.0"
@@ -29478,7 +29478,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 13434880
+    start: 10338304
     len: 32768
     pgoff: 0
     filename: "/usr/lib/libminigbm.so.1.0.0"
@@ -29542,7 +29542,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 13139968
+    start: 13144064
     len: 4096
     pgoff: 0
     filename: "/usr/lib/libsync.so"
@@ -29574,7 +29574,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 181837824
+    start: 14872576
     len: 53248
     pgoff: 0
     filename: "/usr/lib/libdrm.so.2.4.0"
@@ -29606,7 +29606,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 181891072
+    start: 181837824
     len: 180224
     pgoff: 0
     filename: "/usr/lib/libfontconfig.so.1.11.1"
@@ -29638,7 +29638,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 182071296
+    start: 182018048
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libexpat.so.1.8.6"
@@ -29670,7 +29670,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 182149120
+    start: 182095872
     len: 323584
     pgoff: 0
     filename: "/usr/lib/libcups.so.2"
@@ -29702,7 +29702,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 182472704
+    start: 182419456
     len: 139264
     pgoff: 0
     filename: "/usr/lib/libnspr4.so"
@@ -29734,7 +29734,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 182611968
+    start: 182558720
     len: 90112
     pgoff: 0
     filename: "/usr/lib/libnssutil3.so"
@@ -29766,7 +29766,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 182927360
+    start: 183070720
     len: 630784
     pgoff: 0
     filename: "/usr/lib/libnss3.so"
@@ -29798,7 +29798,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 182702080
+    start: 182648832
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libsmime3.so"
@@ -29830,7 +29830,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 183558144
+    start: 14925824
     len: 69632
     pgoff: 0
     filename: "/lib/libpthread-2.33.so"
@@ -29862,7 +29862,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 13467648
+    start: 13479936
     len: 8192
     pgoff: 0
     filename: "/lib/libdl-2.33.so"
@@ -29894,7 +29894,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 183627776
+    start: 183701504
     len: 114688
     pgoff: 0
     filename: "/lib/ld-2.33.so"
@@ -29926,7 +29926,7 @@ events {
   mmap_event {
     pid: 1659
     tid: 1659
-    start: 13144064
+    start: 13488128
     len: 4096
     pgoff: 0
     filename: "[vdso]"
@@ -32110,7 +32110,7 @@ events {
   mmap_event {
     pid: 1665
     tid: 1665
-    start: 13475840
+    start: 14995456
     len: 4096
     pgoff: 0
     filename: "/opt/google/chrome/nacl_helper_bootstrap"
@@ -32142,7 +32142,7 @@ events {
   mmap_event {
     pid: 1665
     tid: 1665
-    start: 183742464
+    start: 183816192
     len: 937984
     pgoff: 0
     filename: "/lib/libc-2.33.so"
@@ -32174,7 +32174,7 @@ events {
   mmap_event {
     pid: 1665
     tid: 1665
-    start: 184680448
+    start: 184754176
     len: 106496
     pgoff: 0
     filename: "/usr/lib/libc++abi.so.1.0"
@@ -32206,7 +32206,7 @@ events {
   mmap_event {
     pid: 1665
     tid: 1665
-    start: 184786944
+    start: 184860672
     len: 622592
     pgoff: 0
     filename: "/usr/lib/libc++.so.1.0"
@@ -32238,7 +32238,7 @@ events {
   mmap_event {
     pid: 1665
     tid: 1665
-    start: 185409536
+    start: 185483264
     len: 348160
     pgoff: 0
     filename: "/lib/libm-2.33.so"
@@ -32270,7 +32270,7 @@ events {
   mmap_event {
     pid: 1665
     tid: 1665
-    start: 182779904
+    start: 10371072
     len: 20480
     pgoff: 0
     filename: "/lib/librt-2.33.so"
@@ -32302,7 +32302,7 @@ events {
   mmap_event {
     pid: 1665
     tid: 1665
-    start: 185757696
+    start: 182726656
     len: 69632
     pgoff: 0
     filename: "/lib/libpthread-2.33.so"
@@ -32334,7 +32334,7 @@ events {
   mmap_event {
     pid: 1665
     tid: 1665
-    start: 13479936
+    start: 10391552
     len: 8192
     pgoff: 0
     filename: "/lib/libdl-2.33.so"
@@ -32366,7 +32366,7 @@ events {
   mmap_event {
     pid: 1665
     tid: 1665
-    start: 185827328
+    start: 185831424
     len: 49152
     pgoff: 0
     filename: "/usr/lib/libgcc_s.so.1"
@@ -32398,7 +32398,7 @@ events {
   mmap_event {
     pid: 1665
     tid: 1665
-    start: 185876480
+    start: 185880576
     len: 114688
     pgoff: 0
     filename: "/lib/ld-2.33.so"
@@ -32430,7 +32430,7 @@ events {
   mmap_event {
     pid: 1665
     tid: 1665
-    start: 185991168
+    start: 185995264
     len: 1044480
     pgoff: 0
     filename: "/opt/google/chrome/nacl_helper"
@@ -32462,7 +32462,7 @@ events {
   mmap_event {
     pid: 1665
     tid: 1665
-    start: 13488128
+    start: 10399744
     len: 4096
     pgoff: 0
     filename: "[vdso]"
@@ -32599,7 +32599,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 183742464
+    start: 183816192
     len: 7589888
     pgoff: 0
     filename: "/opt/google/chrome/WidevineCdm/_platform_specific/cros_arm/libwidevinecdm.so"
@@ -32631,7 +32631,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 9682944
+    start: 13275136
     len: 126976
     pgoff: 0
     filename: "/usr/lib/libpng16.so.16.37.0"
@@ -32663,7 +32663,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 9809920
+    start: 12783616
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libgmp.so.10.4.1"
@@ -32695,7 +32695,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 10092544
+    start: 13840384
     len: 225280
     pgoff: 0
     filename: "/usr/lib/libhogweed.so.6.4"
@@ -32727,7 +32727,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 10317824
+    start: 14065664
     len: 208896
     pgoff: 0
     filename: "/usr/lib/libnettle.so.8.4"
@@ -32759,7 +32759,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 10526720
+    start: 13709312
     len: 40960
     pgoff: 0
     filename: "/usr/lib/libtasn1.so.6.5.5"
@@ -32791,7 +32791,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 10567680
+    start: 6979584
     len: 1404928
     pgoff: 0
     filename: "/usr/lib/libunistring.so.2.1.0"
@@ -32823,7 +32823,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 11972608
+    start: 14274560
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libidn2.so.0.3.7"
@@ -32855,7 +32855,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 12255232
+    start: 13066240
     len: 49152
     pgoff: 0
     filename: "/usr/lib/libgcc_s.so.1"
@@ -32887,7 +32887,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 6610944
+    start: 13115392
     len: 20480
     pgoff: 0
     filename: "/lib/librt-2.33.so"
@@ -32919,7 +32919,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 12304384
+    start: 14557184
     len: 151552
     pgoff: 0
     filename: "/usr/lib/libjsoncpp.so.23"
@@ -32951,7 +32951,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 12455936
+    start: 10371072
     len: 20480
     pgoff: 0
     filename: "/usr/lib/libuuid.so.1.3.0"
@@ -32983,7 +32983,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 12476416
+    start: 8384512
     len: 335872
     pgoff: 0
     filename: "/usr/lib/libfreetype.so.6.16.0"
@@ -33015,7 +33015,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 12812288
+    start: 13402112
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libz.so.1.2.11"
@@ -33047,7 +33047,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 13561856
+    start: 8720384
     len: 1150976
     pgoff: 0
     filename: "/usr/lib/libgnutls.so.30.29.1"
@@ -33079,7 +33079,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 12869632
+    start: 13135872
     len: 8192
     pgoff: 0
     filename: "/usr/lib/libplds4.so"
@@ -33111,7 +33111,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 12877824
+    start: 10391552
     len: 12288
     pgoff: 0
     filename: "/usr/lib/libplc4.so"
@@ -33143,7 +33143,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 191332352
+    start: 191406080
     len: 937984
     pgoff: 0
     filename: "/lib/libc-2.33.so"
@@ -33175,7 +33175,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 12890112
+    start: 14708736
     len: 106496
     pgoff: 0
     filename: "/usr/lib/libc++abi.so.1.0"
@@ -33207,7 +33207,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 192270336
+    start: 192344064
     len: 622592
     pgoff: 0
     filename: "/usr/lib/libc++.so.1.0"
@@ -33239,7 +33239,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 192892928
+    start: 192966656
     len: 9662464
     pgoff: 0
     filename: "/opt/google/chrome/libassistant.so"
@@ -33271,7 +33271,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 13115392
+    start: 183046144
     len: 24576
     pgoff: 0
     filename: "/usr/lib/libffi.so.6.0.2"
@@ -33335,7 +33335,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 13160448
+    start: 9871360
     len: 196608
     pgoff: 0
     filename: "/usr/lib/libdbus-1.so.3.19.13"
@@ -33399,7 +33399,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 13357056
+    start: 14815232
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libcras.so.0.0.0"
@@ -33463,7 +33463,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 14712832
+    start: 10067968
     len: 270336
     pgoff: 0
     filename: "/usr/lib/libgestures.so.0"
@@ -33495,7 +33495,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 13414400
+    start: 13459456
     len: 20480
     pgoff: 0
     filename: "/usr/lib/libevdev-cros.so.0"
@@ -33527,7 +33527,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 13434880
+    start: 10338304
     len: 32768
     pgoff: 0
     filename: "/usr/lib/libminigbm.so.1.0.0"
@@ -33591,7 +33591,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 13139968
+    start: 13144064
     len: 4096
     pgoff: 0
     filename: "/usr/lib/libsync.so"
@@ -33623,7 +33623,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 181837824
+    start: 14872576
     len: 53248
     pgoff: 0
     filename: "/usr/lib/libdrm.so.2.4.0"
@@ -33655,7 +33655,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 181891072
+    start: 181837824
     len: 180224
     pgoff: 0
     filename: "/usr/lib/libfontconfig.so.1.11.1"
@@ -33687,7 +33687,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 182071296
+    start: 182018048
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libexpat.so.1.8.6"
@@ -33719,7 +33719,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 182149120
+    start: 182095872
     len: 323584
     pgoff: 0
     filename: "/usr/lib/libcups.so.2"
@@ -33751,7 +33751,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 182472704
+    start: 182419456
     len: 139264
     pgoff: 0
     filename: "/usr/lib/libnspr4.so"
@@ -33783,7 +33783,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 182611968
+    start: 182558720
     len: 90112
     pgoff: 0
     filename: "/usr/lib/libnssutil3.so"
@@ -33815,7 +33815,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 182927360
+    start: 183070720
     len: 630784
     pgoff: 0
     filename: "/usr/lib/libnss3.so"
@@ -33847,7 +33847,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 182702080
+    start: 182648832
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libsmime3.so"
@@ -33879,7 +33879,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 183558144
+    start: 14925824
     len: 69632
     pgoff: 0
     filename: "/lib/libpthread-2.33.so"
@@ -33911,7 +33911,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 13467648
+    start: 13479936
     len: 8192
     pgoff: 0
     filename: "/lib/libdl-2.33.so"
@@ -33943,7 +33943,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 183627776
+    start: 183701504
     len: 114688
     pgoff: 0
     filename: "/lib/ld-2.33.so"
@@ -33975,7 +33975,7 @@ events {
   mmap_event {
     pid: 1669
     tid: 1669
-    start: 13144064
+    start: 13488128
     len: 4096
     pgoff: 0
     filename: "[vdso]"
@@ -34155,7 +34155,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 217882624
+    start: 217935872
     len: 81920
     pgoff: 0
     filename: "/usr/lib/libEGL.so.1.0.0"
@@ -34187,7 +34187,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 217964544
+    start: 10371072
     len: 28672
     pgoff: 0
     filename: "/usr/lib/libGLESv2.so.2.0.0"
@@ -34219,7 +34219,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 217993216
+    start: 218017792
     len: 6868992
     pgoff: 0
     filename: "/usr/lib/dri/msm_dri.so"
@@ -34251,7 +34251,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 224862208
+    start: 224886784
     len: 131072
     pgoff: 0
     filename: "/usr/lib/libglapi.so.0.0.0"
@@ -34283,7 +34283,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 224993280
+    start: 225017856
     len: 270336
     pgoff: 0
     filename: "/usr/lib/libvulkan.so.1.3.204"
@@ -34347,7 +34347,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 9682944
+    start: 13275136
     len: 126976
     pgoff: 0
     filename: "/usr/lib/libpng16.so.16.37.0"
@@ -34379,7 +34379,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 9809920
+    start: 12783616
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libgmp.so.10.4.1"
@@ -34411,7 +34411,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 10092544
+    start: 13840384
     len: 225280
     pgoff: 0
     filename: "/usr/lib/libhogweed.so.6.4"
@@ -34443,7 +34443,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 10317824
+    start: 14065664
     len: 208896
     pgoff: 0
     filename: "/usr/lib/libnettle.so.8.4"
@@ -34475,7 +34475,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 0
+    start: 13709312
     len: 40960
     pgoff: 0
     filename: "/usr/lib/libtasn1.so.6.5.5"
@@ -34507,7 +34507,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 10526720
+    start: 6979584
     len: 1404928
     pgoff: 0
     filename: "/usr/lib/libunistring.so.2.1.0"
@@ -34539,7 +34539,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 11931648
+    start: 14274560
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libidn2.so.0.3.7"
@@ -34571,7 +34571,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 40960
+    start: 13066240
     len: 49152
     pgoff: 0
     filename: "/usr/lib/libgcc_s.so.1"
@@ -34603,7 +34603,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 6610944
+    start: 13115392
     len: 20480
     pgoff: 0
     filename: "/lib/librt-2.33.so"
@@ -34635,7 +34635,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 12214272
+    start: 14557184
     len: 151552
     pgoff: 0
     filename: "/usr/lib/libjsoncpp.so.23"
@@ -34667,7 +34667,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 12365824
+    start: 77824
     len: 20480
     pgoff: 0
     filename: "/usr/lib/libuuid.so.1.3.0"
@@ -34699,7 +34699,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 12386304
+    start: 8384512
     len: 335872
     pgoff: 0
     filename: "/usr/lib/libfreetype.so.6.16.0"
@@ -34731,7 +34731,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 12722176
+    start: 13402112
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libz.so.1.2.11"
@@ -34763,7 +34763,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 13561856
+    start: 8720384
     len: 1150976
     pgoff: 0
     filename: "/usr/lib/libgnutls.so.30.29.1"
@@ -34795,7 +34795,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 90112
+    start: 13135872
     len: 8192
     pgoff: 0
     filename: "/usr/lib/libplds4.so"
@@ -34827,7 +34827,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 12779520
+    start: 13750272
     len: 12288
     pgoff: 0
     filename: "/usr/lib/libplc4.so"
@@ -34891,7 +34891,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 12791808
+    start: 14708736
     len: 106496
     pgoff: 0
     filename: "/usr/lib/libc++abi.so.1.0"
@@ -34987,7 +34987,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 12898304
+    start: 13459456
     len: 24576
     pgoff: 0
     filename: "/usr/lib/libffi.so.6.0.2"
@@ -35051,7 +35051,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 12922880
+    start: 9871360
     len: 196608
     pgoff: 0
     filename: "/usr/lib/libdbus-1.so.3.19.13"
@@ -35115,7 +35115,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 13160448
+    start: 0
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libcras.so.0.0.0"
@@ -35179,7 +35179,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 13217792
+    start: 10067968
     len: 270336
     pgoff: 0
     filename: "/usr/lib/libgestures.so.0"
@@ -35211,7 +35211,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 13119488
+    start: 57344
     len: 20480
     pgoff: 0
     filename: "/usr/lib/libevdev-cros.so.0"
@@ -35243,7 +35243,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 14712832
+    start: 10338304
     len: 32768
     pgoff: 0
     filename: "/usr/lib/libminigbm.so.1.0.0"
@@ -35275,7 +35275,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 14745600
+    start: 14815232
     len: 180224
     pgoff: 0
     filename: "/usr/lib/libxkbcommon.so.0.0.0"
@@ -35339,7 +35339,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 14925824
+    start: 216178688
     len: 53248
     pgoff: 0
     filename: "/usr/lib/libdrm.so.2.4.0"
@@ -35371,7 +35371,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 216178688
+    start: 216231936
     len: 180224
     pgoff: 0
     filename: "/usr/lib/libfontconfig.so.1.11.1"
@@ -35403,7 +35403,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 216358912
+    start: 216412160
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libexpat.so.1.8.6"
@@ -35435,7 +35435,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 216436736
+    start: 216489984
     len: 323584
     pgoff: 0
     filename: "/usr/lib/libcups.so.2"
@@ -35467,7 +35467,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 216760320
+    start: 216813568
     len: 139264
     pgoff: 0
     filename: "/usr/lib/libnspr4.so"
@@ -35499,7 +35499,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 216899584
+    start: 216952832
     len: 90112
     pgoff: 0
     filename: "/usr/lib/libnssutil3.so"
@@ -35531,7 +35531,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 216989696
+    start: 217042944
     len: 630784
     pgoff: 0
     filename: "/usr/lib/libnss3.so"
@@ -35563,7 +35563,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 217620480
+    start: 217673728
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libsmime3.so"
@@ -35595,7 +35595,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 217698304
+    start: 217751552
     len: 69632
     pgoff: 0
     filename: "/lib/libpthread-2.33.so"
@@ -35627,7 +35627,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 13139968
+    start: 13484032
     len: 8192
     pgoff: 0
     filename: "/lib/libdl-2.33.so"
@@ -35659,7 +35659,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 217767936
+    start: 217821184
     len: 114688
     pgoff: 0
     filename: "/lib/ld-2.33.so"
@@ -35691,7 +35691,7 @@ events {
   mmap_event {
     pid: 1697
     tid: 1697
-    start: 13488128
+    start: 10399744
     len: 4096
     pgoff: 0
     filename: "[vdso]"
@@ -36634,7 +36634,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 9682944
+    start: 13275136
     len: 126976
     pgoff: 0
     filename: "/usr/lib/libpng16.so.16.37.0"
@@ -36666,7 +36666,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 9809920
+    start: 12783616
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libgmp.so.10.4.1"
@@ -36698,7 +36698,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 10092544
+    start: 13840384
     len: 225280
     pgoff: 0
     filename: "/usr/lib/libhogweed.so.6.4"
@@ -36730,7 +36730,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 10317824
+    start: 14065664
     len: 208896
     pgoff: 0
     filename: "/usr/lib/libnettle.so.8.4"
@@ -36762,7 +36762,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 0
+    start: 13709312
     len: 40960
     pgoff: 0
     filename: "/usr/lib/libtasn1.so.6.5.5"
@@ -36794,7 +36794,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 10526720
+    start: 6979584
     len: 1404928
     pgoff: 0
     filename: "/usr/lib/libunistring.so.2.1.0"
@@ -36826,7 +36826,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 11931648
+    start: 14274560
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libidn2.so.0.3.7"
@@ -36858,7 +36858,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 40960
+    start: 13066240
     len: 49152
     pgoff: 0
     filename: "/usr/lib/libgcc_s.so.1"
@@ -36890,7 +36890,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 6610944
+    start: 13115392
     len: 20480
     pgoff: 0
     filename: "/lib/librt-2.33.so"
@@ -36922,7 +36922,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 12214272
+    start: 14557184
     len: 151552
     pgoff: 0
     filename: "/usr/lib/libjsoncpp.so.23"
@@ -36954,7 +36954,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 12365824
+    start: 77824
     len: 20480
     pgoff: 0
     filename: "/usr/lib/libuuid.so.1.3.0"
@@ -36986,7 +36986,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 12386304
+    start: 8384512
     len: 335872
     pgoff: 0
     filename: "/usr/lib/libfreetype.so.6.16.0"
@@ -37018,7 +37018,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 12722176
+    start: 13402112
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libz.so.1.2.11"
@@ -37050,7 +37050,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 13561856
+    start: 8720384
     len: 1150976
     pgoff: 0
     filename: "/usr/lib/libgnutls.so.30.29.1"
@@ -37082,7 +37082,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 90112
+    start: 13135872
     len: 8192
     pgoff: 0
     filename: "/usr/lib/libplds4.so"
@@ -37114,7 +37114,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 12779520
+    start: 13750272
     len: 12288
     pgoff: 0
     filename: "/usr/lib/libplc4.so"
@@ -37178,7 +37178,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 12791808
+    start: 14708736
     len: 106496
     pgoff: 0
     filename: "/usr/lib/libc++abi.so.1.0"
@@ -37274,7 +37274,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 12898304
+    start: 13459456
     len: 24576
     pgoff: 0
     filename: "/usr/lib/libffi.so.6.0.2"
@@ -37338,7 +37338,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 12922880
+    start: 9871360
     len: 196608
     pgoff: 0
     filename: "/usr/lib/libdbus-1.so.3.19.13"
@@ -37402,7 +37402,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 13160448
+    start: 0
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libcras.so.0.0.0"
@@ -37466,7 +37466,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 13217792
+    start: 10067968
     len: 270336
     pgoff: 0
     filename: "/usr/lib/libgestures.so.0"
@@ -37498,7 +37498,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 13119488
+    start: 57344
     len: 20480
     pgoff: 0
     filename: "/usr/lib/libevdev-cros.so.0"
@@ -37530,7 +37530,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 14712832
+    start: 10338304
     len: 32768
     pgoff: 0
     filename: "/usr/lib/libminigbm.so.1.0.0"
@@ -37562,7 +37562,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 14745600
+    start: 14815232
     len: 180224
     pgoff: 0
     filename: "/usr/lib/libxkbcommon.so.0.0.0"
@@ -37626,7 +37626,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 14925824
+    start: 216178688
     len: 53248
     pgoff: 0
     filename: "/usr/lib/libdrm.so.2.4.0"
@@ -37658,7 +37658,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 216178688
+    start: 216231936
     len: 180224
     pgoff: 0
     filename: "/usr/lib/libfontconfig.so.1.11.1"
@@ -37690,7 +37690,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 216358912
+    start: 216412160
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libexpat.so.1.8.6"
@@ -37722,7 +37722,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 216436736
+    start: 216489984
     len: 323584
     pgoff: 0
     filename: "/usr/lib/libcups.so.2"
@@ -37754,7 +37754,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 216760320
+    start: 216813568
     len: 139264
     pgoff: 0
     filename: "/usr/lib/libnspr4.so"
@@ -37786,7 +37786,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 216899584
+    start: 216952832
     len: 90112
     pgoff: 0
     filename: "/usr/lib/libnssutil3.so"
@@ -37818,7 +37818,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 216989696
+    start: 217042944
     len: 630784
     pgoff: 0
     filename: "/usr/lib/libnss3.so"
@@ -37850,7 +37850,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 217620480
+    start: 217673728
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libsmime3.so"
@@ -37882,7 +37882,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 217698304
+    start: 217751552
     len: 69632
     pgoff: 0
     filename: "/lib/libpthread-2.33.so"
@@ -37914,7 +37914,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 13139968
+    start: 13484032
     len: 8192
     pgoff: 0
     filename: "/lib/libdl-2.33.so"
@@ -37946,7 +37946,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 217767936
+    start: 217821184
     len: 114688
     pgoff: 0
     filename: "/lib/ld-2.33.so"
@@ -37978,7 +37978,7 @@ events {
   mmap_event {
     pid: 1702
     tid: 1702
-    start: 13488128
+    start: 10399744
     len: 4096
     pgoff: 0
     filename: "[vdso]"
@@ -38115,7 +38115,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 6610944
+    start: 6594560
     len: 12288
     pgoff: 0
     filename: "/lib/libnss_dns-2.33.so"
@@ -38147,7 +38147,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 9682944
+    start: 13709312
     len: 49152
     pgoff: 0
     filename: "/lib/libresolv-2.33.so"
@@ -38179,7 +38179,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 6623232
+    start: 6606848
     len: 8192
     pgoff: 0
     filename: "/usr/lib/libnss_mdns4_minimal.so.2"
@@ -38211,7 +38211,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 9732096
+    start: 13275136
     len: 24576
     pgoff: 0
     filename: "/lib/libnss_files-2.33.so"
@@ -38243,7 +38243,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 9756672
+    start: 13299712
     len: 126976
     pgoff: 0
     filename: "/usr/lib/libpng16.so.16.37.0"
@@ -38275,7 +38275,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 9883648
+    start: 12783616
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libgmp.so.10.4.1"
@@ -38307,7 +38307,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 10166272
+    start: 13840384
     len: 225280
     pgoff: 0
     filename: "/usr/lib/libhogweed.so.6.4"
@@ -38339,7 +38339,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 10391552
+    start: 14065664
     len: 208896
     pgoff: 0
     filename: "/usr/lib/libnettle.so.8.4"
@@ -38371,7 +38371,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 10600448
+    start: 13426688
     len: 40960
     pgoff: 0
     filename: "/usr/lib/libtasn1.so.6.5.5"
@@ -38403,7 +38403,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 10641408
+    start: 6979584
     len: 1404928
     pgoff: 0
     filename: "/usr/lib/libunistring.so.2.1.0"
@@ -38435,7 +38435,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 12046336
+    start: 14274560
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libidn2.so.0.3.7"
@@ -38467,7 +38467,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 12328960
+    start: 13066240
     len: 49152
     pgoff: 0
     filename: "/usr/lib/libgcc_s.so.1"
@@ -38499,7 +38499,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 12378112
+    start: 13467648
     len: 20480
     pgoff: 0
     filename: "/lib/librt-2.33.so"
@@ -38531,7 +38531,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 12398592
+    start: 14557184
     len: 151552
     pgoff: 0
     filename: "/usr/lib/libjsoncpp.so.23"
@@ -38563,7 +38563,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 12550144
+    start: 13115392
     len: 20480
     pgoff: 0
     filename: "/usr/lib/libuuid.so.1.3.0"
@@ -38595,7 +38595,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 12570624
+    start: 8384512
     len: 335872
     pgoff: 0
     filename: "/usr/lib/libfreetype.so.6.16.0"
@@ -38627,7 +38627,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 12906496
+    start: 14708736
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libz.so.1.2.11"
@@ -38659,7 +38659,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 13561856
+    start: 8720384
     len: 1150976
     pgoff: 0
     filename: "/usr/lib/libgnutls.so.30.29.1"
@@ -38691,7 +38691,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 12963840
+    start: 13135872
     len: 8192
     pgoff: 0
     filename: "/usr/lib/libplds4.so"
@@ -38723,7 +38723,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 12972032
+    start: 6615040
     len: 12288
     pgoff: 0
     filename: "/usr/lib/libplc4.so"
@@ -38787,7 +38787,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 12984320
+    start: 14766080
     len: 106496
     pgoff: 0
     filename: "/usr/lib/libc++abi.so.1.0"
@@ -38883,7 +38883,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 13090816
+    start: 14872576
     len: 24576
     pgoff: 0
     filename: "/usr/lib/libffi.so.6.0.2"
@@ -38947,7 +38947,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 13160448
+    start: 9871360
     len: 196608
     pgoff: 0
     filename: "/usr/lib/libdbus-1.so.3.19.13"
@@ -39011,7 +39011,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 13357056
+    start: 14897152
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libcras.so.0.0.0"
@@ -39075,7 +39075,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 14712832
+    start: 10067968
     len: 270336
     pgoff: 0
     filename: "/usr/lib/libgestures.so.0"
@@ -39107,7 +39107,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 13115392
+    start: 14954496
     len: 20480
     pgoff: 0
     filename: "/usr/lib/libevdev-cros.so.0"
@@ -39139,7 +39139,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 13414400
+    start: 10338304
     len: 32768
     pgoff: 0
     filename: "/usr/lib/libminigbm.so.1.0.0"
@@ -39203,7 +39203,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 13135872
+    start: 6627328
     len: 4096
     pgoff: 0
     filename: "/usr/lib/libsync.so"
@@ -39523,7 +39523,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 13139968
+    start: 14974976
     len: 8192
     pgoff: 0
     filename: "/lib/libdl-2.33.so"
@@ -39587,7 +39587,7 @@ events {
   mmap_event {
     pid: 1703
     tid: 1703
-    start: 13447168
+    start: 13144064
     len: 4096
     pgoff: 0
     filename: "[vdso]"
@@ -44846,7 +44846,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 183742464
+    start: 183816192
     len: 7589888
     pgoff: 0
     filename: "/opt/google/chrome/WidevineCdm/_platform_specific/cros_arm/libwidevinecdm.so"
@@ -44878,7 +44878,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 9682944
+    start: 13275136
     len: 126976
     pgoff: 0
     filename: "/usr/lib/libpng16.so.16.37.0"
@@ -44910,7 +44910,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 9809920
+    start: 12783616
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libgmp.so.10.4.1"
@@ -44942,7 +44942,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 10092544
+    start: 13840384
     len: 225280
     pgoff: 0
     filename: "/usr/lib/libhogweed.so.6.4"
@@ -44974,7 +44974,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 10317824
+    start: 14065664
     len: 208896
     pgoff: 0
     filename: "/usr/lib/libnettle.so.8.4"
@@ -45006,7 +45006,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 10526720
+    start: 13709312
     len: 40960
     pgoff: 0
     filename: "/usr/lib/libtasn1.so.6.5.5"
@@ -45038,7 +45038,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 10567680
+    start: 6979584
     len: 1404928
     pgoff: 0
     filename: "/usr/lib/libunistring.so.2.1.0"
@@ -45070,7 +45070,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 11972608
+    start: 14274560
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libidn2.so.0.3.7"
@@ -45102,7 +45102,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 12255232
+    start: 13066240
     len: 49152
     pgoff: 0
     filename: "/usr/lib/libgcc_s.so.1"
@@ -45134,7 +45134,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 6610944
+    start: 13115392
     len: 20480
     pgoff: 0
     filename: "/lib/librt-2.33.so"
@@ -45166,7 +45166,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 12304384
+    start: 14557184
     len: 151552
     pgoff: 0
     filename: "/usr/lib/libjsoncpp.so.23"
@@ -45198,7 +45198,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 12455936
+    start: 10371072
     len: 20480
     pgoff: 0
     filename: "/usr/lib/libuuid.so.1.3.0"
@@ -45230,7 +45230,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 12476416
+    start: 8384512
     len: 335872
     pgoff: 0
     filename: "/usr/lib/libfreetype.so.6.16.0"
@@ -45262,7 +45262,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 12812288
+    start: 13402112
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libz.so.1.2.11"
@@ -45294,7 +45294,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 13561856
+    start: 8720384
     len: 1150976
     pgoff: 0
     filename: "/usr/lib/libgnutls.so.30.29.1"
@@ -45326,7 +45326,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 12869632
+    start: 13135872
     len: 8192
     pgoff: 0
     filename: "/usr/lib/libplds4.so"
@@ -45358,7 +45358,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 12877824
+    start: 10391552
     len: 12288
     pgoff: 0
     filename: "/usr/lib/libplc4.so"
@@ -45390,7 +45390,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 191332352
+    start: 191406080
     len: 937984
     pgoff: 0
     filename: "/lib/libc-2.33.so"
@@ -45422,7 +45422,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 12890112
+    start: 14708736
     len: 106496
     pgoff: 0
     filename: "/usr/lib/libc++abi.so.1.0"
@@ -45454,7 +45454,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 192270336
+    start: 192344064
     len: 622592
     pgoff: 0
     filename: "/usr/lib/libc++.so.1.0"
@@ -45486,7 +45486,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 192892928
+    start: 192966656
     len: 9662464
     pgoff: 0
     filename: "/opt/google/chrome/libassistant.so"
@@ -45518,7 +45518,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 13115392
+    start: 183046144
     len: 24576
     pgoff: 0
     filename: "/usr/lib/libffi.so.6.0.2"
@@ -45582,7 +45582,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 13160448
+    start: 9871360
     len: 196608
     pgoff: 0
     filename: "/usr/lib/libdbus-1.so.3.19.13"
@@ -45646,7 +45646,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 13357056
+    start: 14815232
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libcras.so.0.0.0"
@@ -45710,7 +45710,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 14712832
+    start: 10067968
     len: 270336
     pgoff: 0
     filename: "/usr/lib/libgestures.so.0"
@@ -45742,7 +45742,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 13414400
+    start: 13459456
     len: 20480
     pgoff: 0
     filename: "/usr/lib/libevdev-cros.so.0"
@@ -45774,7 +45774,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 13434880
+    start: 10338304
     len: 32768
     pgoff: 0
     filename: "/usr/lib/libminigbm.so.1.0.0"
@@ -45838,7 +45838,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 13139968
+    start: 13144064
     len: 4096
     pgoff: 0
     filename: "/usr/lib/libsync.so"
@@ -45870,7 +45870,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 181837824
+    start: 14872576
     len: 53248
     pgoff: 0
     filename: "/usr/lib/libdrm.so.2.4.0"
@@ -45902,7 +45902,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 181891072
+    start: 181837824
     len: 180224
     pgoff: 0
     filename: "/usr/lib/libfontconfig.so.1.11.1"
@@ -45934,7 +45934,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 182071296
+    start: 182018048
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libexpat.so.1.8.6"
@@ -45966,7 +45966,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 182149120
+    start: 182095872
     len: 323584
     pgoff: 0
     filename: "/usr/lib/libcups.so.2"
@@ -45998,7 +45998,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 182472704
+    start: 182419456
     len: 139264
     pgoff: 0
     filename: "/usr/lib/libnspr4.so"
@@ -46030,7 +46030,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 182611968
+    start: 182558720
     len: 90112
     pgoff: 0
     filename: "/usr/lib/libnssutil3.so"
@@ -46062,7 +46062,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 182927360
+    start: 183070720
     len: 630784
     pgoff: 0
     filename: "/usr/lib/libnss3.so"
@@ -46094,7 +46094,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 182702080
+    start: 182648832
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libsmime3.so"
@@ -46126,7 +46126,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 183558144
+    start: 14925824
     len: 69632
     pgoff: 0
     filename: "/lib/libpthread-2.33.so"
@@ -46158,7 +46158,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 13467648
+    start: 13479936
     len: 8192
     pgoff: 0
     filename: "/lib/libdl-2.33.so"
@@ -46190,7 +46190,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 183627776
+    start: 183701504
     len: 114688
     pgoff: 0
     filename: "/lib/ld-2.33.so"
@@ -46222,7 +46222,7 @@ events {
   mmap_event {
     pid: 1801
     tid: 1801
-    start: 13144064
+    start: 13488128
     len: 4096
     pgoff: 0
     filename: "[vdso]"
@@ -46660,647 +46660,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 202555392
-    len: 94208
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 13475840
-    len: 4096
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 7
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 202649600
-    len: 241664
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 202891264
-    len: 94208
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 13479936
-    len: 4096
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 7
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 202985472
-    len: 241664
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 203227136
-    len: 94208
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 13484032
-    len: 4096
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 7
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 203321344
-    len: 241664
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 203563008
-    len: 94208
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 13488128
-    len: 4096
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 7
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 203657216
-    len: 94208
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 14983168
-    len: 4096
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 7
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 203751424
-    len: 94208
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 14987264
-    len: 4096
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 7
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 203845632
-    len: 241664
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 204087296
-    len: 241664
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 204328960
-    len: 241664
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 204570624
-    len: 94208
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 14991360
-    len: 4096
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 7
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 204664832
+    start: 182726656
     len: 94208
     pgoff: 0
     filename: "//anon"
@@ -47364,7 +46724,39 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 204759040
+    start: 202629120
+    len: 241664
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 202870784
     len: 94208
     pgoff: 0
     filename: "//anon"
@@ -47396,7 +46788,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 182779904
+    start: 13750272
     len: 4096
     pgoff: 0
     filename: "//anon"
@@ -47428,7 +46820,39 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 204853248
+    start: 202964992
+    len: 241664
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 203206656
     len: 94208
     pgoff: 0
     filename: "//anon"
@@ -47460,7 +46884,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 182784000
+    start: 13754368
     len: 4096
     pgoff: 0
     filename: "//anon"
@@ -47492,7 +46916,39 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 204947456
+    start: 203300864
+    len: 241664
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 203542528
     len: 94208
     pgoff: 0
     filename: "//anon"
@@ -47524,7 +46980,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 182788096
+    start: 13758464
     len: 4096
     pgoff: 0
     filename: "//anon"
@@ -47556,7 +47012,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 205041664
+    start: 203636736
     len: 94208
     pgoff: 0
     filename: "//anon"
@@ -47588,7 +47044,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 182792192
+    start: 6594560
     len: 4096
     pgoff: 0
     filename: "//anon"
@@ -47620,135 +47076,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 205135872
-    len: 241664
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 205377536
-    len: 241664
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 205619200
-    len: 241664
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 205860864
-    len: 241664
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 206102528
+    start: 203730944
     len: 94208
     pgoff: 0
     filename: "//anon"
@@ -47780,7 +47108,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 182796288
+    start: 6598656
     len: 4096
     pgoff: 0
     filename: "//anon"
@@ -47812,7 +47140,103 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 206196736
+    start: 203825152
+    len: 241664
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 204066816
+    len: 241664
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 204308480
+    len: 241664
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 204550144
     len: 94208
     pgoff: 0
     filename: "//anon"
@@ -47844,7 +47268,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 182800384
+    start: 6602752
     len: 4096
     pgoff: 0
     filename: "//anon"
@@ -47876,7 +47300,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 206290944
+    start: 204644352
     len: 94208
     pgoff: 0
     filename: "//anon"
@@ -47908,7 +47332,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 182804480
+    start: 6606848
     len: 4096
     pgoff: 0
     filename: "//anon"
@@ -47940,71 +47364,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 206385152
-    len: 241664
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 206626816
-    len: 241664
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 206868480
+    start: 204738560
     len: 94208
     pgoff: 0
     filename: "//anon"
@@ -48036,7 +47396,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 182808576
+    start: 6610944
     len: 4096
     pgoff: 0
     filename: "//anon"
@@ -48068,103 +47428,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 206962688
-    len: 241664
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 207204352
-    len: 241664
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 207446016
-    len: 241664
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 207687680
+    start: 204832768
     len: 94208
     pgoff: 0
     filename: "//anon"
@@ -48196,7 +47460,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 182812672
+    start: 6615040
     len: 4096
     pgoff: 0
     filename: "//anon"
@@ -48228,71 +47492,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 207781888
-    len: 241664
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 208023552
-    len: 241664
-    pgoff: 0
-    filename: "//anon"
-    filename_md5_prefix: 11476964321930150911
-    sample_info {
-      pid: 0
-      tid: 0
-      sample_time_ns: 0
-      id: 0
-      cpu: 0
-    }
-    maj: 0
-    min: 0
-    ino: 0
-    ino_generation: 0
-    prot: 5
-    flags: 2
-    root_path: "//"
-    root_path_md5_prefix: 8917389372961817416
-  }
-  timestamp: 0
-}
-events {
-  header {
-    type: 10
-    misc: 2
-    size: 112
-  }
-  mmap_event {
-    pid: 1823
-    tid: 1823
-    start: 208265216
+    start: 204926976
     len: 94208
     pgoff: 0
     filename: "//anon"
@@ -48324,7 +47524,807 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 182816768
+    start: 6619136
+    len: 4096
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 7
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 205021184
+    len: 94208
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 6623232
+    len: 4096
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 7
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 205115392
+    len: 241664
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 205357056
+    len: 241664
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 205598720
+    len: 241664
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 205840384
+    len: 241664
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 206082048
+    len: 94208
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 6627328
+    len: 4096
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 7
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 206176256
+    len: 94208
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 206270464
+    len: 4096
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 7
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 206274560
+    len: 94208
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 206368768
+    len: 4096
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 7
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 206372864
+    len: 241664
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 206614528
+    len: 241664
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 206856192
+    len: 94208
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 206950400
+    len: 4096
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 7
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 206954496
+    len: 241664
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 207196160
+    len: 241664
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 207437824
+    len: 241664
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 207679488
+    len: 94208
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 207773696
+    len: 4096
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 7
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 207777792
+    len: 241664
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 208019456
+    len: 241664
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 208261120
+    len: 94208
+    pgoff: 0
+    filename: "//anon"
+    filename_md5_prefix: 11476964321930150911
+    sample_info {
+      pid: 0
+      tid: 0
+      sample_time_ns: 0
+      id: 0
+      cpu: 0
+    }
+    maj: 0
+    min: 0
+    ino: 0
+    ino_generation: 0
+    prot: 5
+    flags: 2
+    root_path: "//"
+    root_path_md5_prefix: 8917389372961817416
+  }
+  timestamp: 0
+}
+events {
+  header {
+    type: 10
+    misc: 2
+    size: 112
+  }
+  mmap_event {
+    pid: 1823
+    tid: 1823
+    start: 208355328
     len: 4096
     pgoff: 0
     filename: "//anon"
@@ -49380,7 +49380,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 183742464
+    start: 183816192
     len: 7589888
     pgoff: 0
     filename: "/opt/google/chrome/WidevineCdm/_platform_specific/cros_arm/libwidevinecdm.so"
@@ -49412,7 +49412,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 9682944
+    start: 13275136
     len: 126976
     pgoff: 0
     filename: "/usr/lib/libpng16.so.16.37.0"
@@ -49444,7 +49444,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 9809920
+    start: 12783616
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libgmp.so.10.4.1"
@@ -49476,7 +49476,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 10092544
+    start: 13840384
     len: 225280
     pgoff: 0
     filename: "/usr/lib/libhogweed.so.6.4"
@@ -49508,7 +49508,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 10317824
+    start: 14065664
     len: 208896
     pgoff: 0
     filename: "/usr/lib/libnettle.so.8.4"
@@ -49540,7 +49540,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 10526720
+    start: 13709312
     len: 40960
     pgoff: 0
     filename: "/usr/lib/libtasn1.so.6.5.5"
@@ -49572,7 +49572,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 10567680
+    start: 6979584
     len: 1404928
     pgoff: 0
     filename: "/usr/lib/libunistring.so.2.1.0"
@@ -49604,7 +49604,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 11972608
+    start: 14274560
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libidn2.so.0.3.7"
@@ -49636,7 +49636,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 12255232
+    start: 13066240
     len: 49152
     pgoff: 0
     filename: "/usr/lib/libgcc_s.so.1"
@@ -49668,7 +49668,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 6610944
+    start: 13115392
     len: 20480
     pgoff: 0
     filename: "/lib/librt-2.33.so"
@@ -49700,7 +49700,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 12304384
+    start: 14557184
     len: 151552
     pgoff: 0
     filename: "/usr/lib/libjsoncpp.so.23"
@@ -49732,7 +49732,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 12455936
+    start: 10371072
     len: 20480
     pgoff: 0
     filename: "/usr/lib/libuuid.so.1.3.0"
@@ -49764,7 +49764,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 12476416
+    start: 8384512
     len: 335872
     pgoff: 0
     filename: "/usr/lib/libfreetype.so.6.16.0"
@@ -49796,7 +49796,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 12812288
+    start: 13402112
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libz.so.1.2.11"
@@ -49828,7 +49828,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 13561856
+    start: 8720384
     len: 1150976
     pgoff: 0
     filename: "/usr/lib/libgnutls.so.30.29.1"
@@ -49860,7 +49860,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 12869632
+    start: 13135872
     len: 8192
     pgoff: 0
     filename: "/usr/lib/libplds4.so"
@@ -49892,7 +49892,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 12877824
+    start: 10391552
     len: 12288
     pgoff: 0
     filename: "/usr/lib/libplc4.so"
@@ -49924,7 +49924,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 191332352
+    start: 191406080
     len: 937984
     pgoff: 0
     filename: "/lib/libc-2.33.so"
@@ -49956,7 +49956,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 12890112
+    start: 14708736
     len: 106496
     pgoff: 0
     filename: "/usr/lib/libc++abi.so.1.0"
@@ -49988,7 +49988,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 192270336
+    start: 192344064
     len: 622592
     pgoff: 0
     filename: "/usr/lib/libc++.so.1.0"
@@ -50020,7 +50020,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 192892928
+    start: 192966656
     len: 9662464
     pgoff: 0
     filename: "/opt/google/chrome/libassistant.so"
@@ -50052,7 +50052,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 13115392
+    start: 183046144
     len: 24576
     pgoff: 0
     filename: "/usr/lib/libffi.so.6.0.2"
@@ -50116,7 +50116,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 13160448
+    start: 9871360
     len: 196608
     pgoff: 0
     filename: "/usr/lib/libdbus-1.so.3.19.13"
@@ -50180,7 +50180,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 13357056
+    start: 14815232
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libcras.so.0.0.0"
@@ -50244,7 +50244,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 14712832
+    start: 10067968
     len: 270336
     pgoff: 0
     filename: "/usr/lib/libgestures.so.0"
@@ -50276,7 +50276,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 13414400
+    start: 13459456
     len: 20480
     pgoff: 0
     filename: "/usr/lib/libevdev-cros.so.0"
@@ -50308,7 +50308,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 13434880
+    start: 10338304
     len: 32768
     pgoff: 0
     filename: "/usr/lib/libminigbm.so.1.0.0"
@@ -50372,7 +50372,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 13139968
+    start: 13144064
     len: 4096
     pgoff: 0
     filename: "/usr/lib/libsync.so"
@@ -50404,7 +50404,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 181837824
+    start: 14872576
     len: 53248
     pgoff: 0
     filename: "/usr/lib/libdrm.so.2.4.0"
@@ -50436,7 +50436,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 181891072
+    start: 181837824
     len: 180224
     pgoff: 0
     filename: "/usr/lib/libfontconfig.so.1.11.1"
@@ -50468,7 +50468,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 182071296
+    start: 182018048
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libexpat.so.1.8.6"
@@ -50500,7 +50500,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 182149120
+    start: 182095872
     len: 323584
     pgoff: 0
     filename: "/usr/lib/libcups.so.2"
@@ -50532,7 +50532,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 182472704
+    start: 182419456
     len: 139264
     pgoff: 0
     filename: "/usr/lib/libnspr4.so"
@@ -50564,7 +50564,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 182611968
+    start: 182558720
     len: 90112
     pgoff: 0
     filename: "/usr/lib/libnssutil3.so"
@@ -50596,7 +50596,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 182927360
+    start: 183070720
     len: 630784
     pgoff: 0
     filename: "/usr/lib/libnss3.so"
@@ -50628,7 +50628,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 182702080
+    start: 182648832
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libsmime3.so"
@@ -50660,7 +50660,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 183558144
+    start: 14925824
     len: 69632
     pgoff: 0
     filename: "/lib/libpthread-2.33.so"
@@ -50692,7 +50692,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 13467648
+    start: 13479936
     len: 8192
     pgoff: 0
     filename: "/lib/libdl-2.33.so"
@@ -50724,7 +50724,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 183627776
+    start: 183701504
     len: 114688
     pgoff: 0
     filename: "/lib/ld-2.33.so"
@@ -50756,7 +50756,7 @@ events {
   mmap_event {
     pid: 1823
     tid: 1823
-    start: 13144064
+    start: 13488128
     len: 4096
     pgoff: 0
     filename: "[vdso]"
@@ -52656,7 +52656,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 202555392
+    start: 182726656
     len: 94208
     pgoff: 0
     filename: "//anon"
@@ -52688,7 +52688,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 13475840
+    start: 14995456
     len: 4096
     pgoff: 0
     filename: "//anon"
@@ -52720,7 +52720,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 183742464
+    start: 183816192
     len: 7589888
     pgoff: 0
     filename: "/opt/google/chrome/WidevineCdm/_platform_specific/cros_arm/libwidevinecdm.so"
@@ -52752,7 +52752,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 9682944
+    start: 13275136
     len: 126976
     pgoff: 0
     filename: "/usr/lib/libpng16.so.16.37.0"
@@ -52784,7 +52784,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 9809920
+    start: 12783616
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libgmp.so.10.4.1"
@@ -52816,7 +52816,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 10092544
+    start: 13840384
     len: 225280
     pgoff: 0
     filename: "/usr/lib/libhogweed.so.6.4"
@@ -52848,7 +52848,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 10317824
+    start: 14065664
     len: 208896
     pgoff: 0
     filename: "/usr/lib/libnettle.so.8.4"
@@ -52880,7 +52880,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 10526720
+    start: 13709312
     len: 40960
     pgoff: 0
     filename: "/usr/lib/libtasn1.so.6.5.5"
@@ -52912,7 +52912,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 10567680
+    start: 6979584
     len: 1404928
     pgoff: 0
     filename: "/usr/lib/libunistring.so.2.1.0"
@@ -52944,7 +52944,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 11972608
+    start: 14274560
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libidn2.so.0.3.7"
@@ -52976,7 +52976,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 12255232
+    start: 13066240
     len: 49152
     pgoff: 0
     filename: "/usr/lib/libgcc_s.so.1"
@@ -53008,7 +53008,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 6610944
+    start: 13115392
     len: 20480
     pgoff: 0
     filename: "/lib/librt-2.33.so"
@@ -53040,7 +53040,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 12304384
+    start: 14557184
     len: 151552
     pgoff: 0
     filename: "/usr/lib/libjsoncpp.so.23"
@@ -53072,7 +53072,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 12455936
+    start: 10371072
     len: 20480
     pgoff: 0
     filename: "/usr/lib/libuuid.so.1.3.0"
@@ -53104,7 +53104,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 12476416
+    start: 8384512
     len: 335872
     pgoff: 0
     filename: "/usr/lib/libfreetype.so.6.16.0"
@@ -53136,7 +53136,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 12812288
+    start: 13402112
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libz.so.1.2.11"
@@ -53168,7 +53168,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 13561856
+    start: 8720384
     len: 1150976
     pgoff: 0
     filename: "/usr/lib/libgnutls.so.30.29.1"
@@ -53200,7 +53200,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 12869632
+    start: 13135872
     len: 8192
     pgoff: 0
     filename: "/usr/lib/libplds4.so"
@@ -53232,7 +53232,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 12877824
+    start: 10391552
     len: 12288
     pgoff: 0
     filename: "/usr/lib/libplc4.so"
@@ -53264,7 +53264,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 191332352
+    start: 191406080
     len: 937984
     pgoff: 0
     filename: "/lib/libc-2.33.so"
@@ -53296,7 +53296,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 12890112
+    start: 14708736
     len: 106496
     pgoff: 0
     filename: "/usr/lib/libc++abi.so.1.0"
@@ -53328,7 +53328,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 192270336
+    start: 192344064
     len: 622592
     pgoff: 0
     filename: "/usr/lib/libc++.so.1.0"
@@ -53360,7 +53360,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 192892928
+    start: 192966656
     len: 9662464
     pgoff: 0
     filename: "/opt/google/chrome/libassistant.so"
@@ -53392,7 +53392,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 13115392
+    start: 183046144
     len: 24576
     pgoff: 0
     filename: "/usr/lib/libffi.so.6.0.2"
@@ -53456,7 +53456,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 13160448
+    start: 9871360
     len: 196608
     pgoff: 0
     filename: "/usr/lib/libdbus-1.so.3.19.13"
@@ -53520,7 +53520,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 13357056
+    start: 14815232
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libcras.so.0.0.0"
@@ -53584,7 +53584,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 14712832
+    start: 10067968
     len: 270336
     pgoff: 0
     filename: "/usr/lib/libgestures.so.0"
@@ -53616,7 +53616,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 13414400
+    start: 13459456
     len: 20480
     pgoff: 0
     filename: "/usr/lib/libevdev-cros.so.0"
@@ -53648,7 +53648,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 13434880
+    start: 10338304
     len: 32768
     pgoff: 0
     filename: "/usr/lib/libminigbm.so.1.0.0"
@@ -53712,7 +53712,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 13139968
+    start: 13144064
     len: 4096
     pgoff: 0
     filename: "/usr/lib/libsync.so"
@@ -53744,7 +53744,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 181837824
+    start: 14872576
     len: 53248
     pgoff: 0
     filename: "/usr/lib/libdrm.so.2.4.0"
@@ -53776,7 +53776,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 181891072
+    start: 181837824
     len: 180224
     pgoff: 0
     filename: "/usr/lib/libfontconfig.so.1.11.1"
@@ -53808,7 +53808,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 182071296
+    start: 182018048
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libexpat.so.1.8.6"
@@ -53840,7 +53840,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 182149120
+    start: 182095872
     len: 323584
     pgoff: 0
     filename: "/usr/lib/libcups.so.2"
@@ -53872,7 +53872,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 182472704
+    start: 182419456
     len: 139264
     pgoff: 0
     filename: "/usr/lib/libnspr4.so"
@@ -53904,7 +53904,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 182611968
+    start: 182558720
     len: 90112
     pgoff: 0
     filename: "/usr/lib/libnssutil3.so"
@@ -53936,7 +53936,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 182927360
+    start: 183070720
     len: 630784
     pgoff: 0
     filename: "/usr/lib/libnss3.so"
@@ -53968,7 +53968,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 182702080
+    start: 182648832
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libsmime3.so"
@@ -54000,7 +54000,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 183558144
+    start: 14925824
     len: 69632
     pgoff: 0
     filename: "/lib/libpthread-2.33.so"
@@ -54032,7 +54032,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 13467648
+    start: 13479936
     len: 8192
     pgoff: 0
     filename: "/lib/libdl-2.33.so"
@@ -54064,7 +54064,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 183627776
+    start: 183701504
     len: 114688
     pgoff: 0
     filename: "/lib/ld-2.33.so"
@@ -54096,7 +54096,7 @@ events {
   mmap_event {
     pid: 1837
     tid: 1837
-    start: 13144064
+    start: 13488128
     len: 4096
     pgoff: 0
     filename: "[vdso]"
@@ -76995,7 +76995,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 401408
+    start: 671744
     len: 348160
     pgoff: 0
     filename: "/lib/libm-2.33.so"
@@ -77027,7 +77027,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 819200
+    start: 1089536
     len: 106496
     pgoff: 0
     filename: "/usr/lib/libevent_core-2.1.so.6.0.2"
@@ -77059,7 +77059,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 925696
+    start: 5648384
     len: 880640
     pgoff: 0
     filename: "/usr/lib/libglib-2.0.so.0.6800.3"
@@ -77091,7 +77091,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 5648384
+    start: 299008
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libabsl_time_zone.so.2111.0.0"
@@ -77123,7 +77123,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 5726208
+    start: 376832
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libdouble-conversion.so.3.1.5"
@@ -77187,7 +77187,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 5783552
+    start: 434176
     len: 12288
     pgoff: 0
     filename: "/lib/libcap.so.2.26"
@@ -77219,7 +77219,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 5795840
+    start: 6529024
     len: 937984
     pgoff: 0
     filename: "/lib/libc-2.33.so"
@@ -77251,7 +77251,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 6733824
+    start: 446464
     len: 106496
     pgoff: 0
     filename: "/usr/lib/libc++abi.so.1.0"
@@ -77283,7 +77283,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 6840320
+    start: 7467008
     len: 622592
     pgoff: 0
     filename: "/usr/lib/libc++.so.1.0"
@@ -77315,7 +77315,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 7462912
+    start: 552960
     len: 8192
     pgoff: 0
     filename: "/usr/lib/librootdev.so.1.0"
@@ -77347,7 +77347,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 7471104
+    start: 1196032
     len: 417792
     pgoff: 0
     filename: "/usr/lib/libprotobuf-lite.so.22.0.4"
@@ -77379,7 +77379,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 7888896
+    start: 1613824
     len: 12288
     pgoff: 0
     filename: "/usr/lib/libimageloader-manifest.so"
@@ -77411,7 +77411,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 7901184
+    start: 8089600
     len: 200704
     pgoff: 0
     filename: "/usr/lib/libmetrics.so"
@@ -77443,7 +77443,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 8101888
+    start: 8290304
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libbrillo-core.so"
@@ -77475,7 +77475,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 8384512
+    start: 1626112
     len: 69632
     pgoff: 0
     filename: "/lib/libpthread-2.33.so"
@@ -77507,7 +77507,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 8454144
+    start: 8572928
     len: 200704
     pgoff: 0
     filename: "/usr/lib/libbase-dbus.so"
@@ -77539,7 +77539,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 8654848
+    start: 1695744
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libbase-crypto.so"
@@ -77571,7 +77571,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 8732672
+    start: 8773632
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libbase-policy.so"
@@ -77603,7 +77603,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 8790016
+    start: 8830976
     len: 1159168
     pgoff: 0
     filename: "/usr/lib/libbase-core.so"
@@ -77635,7 +77635,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 9949184
+    start: 9990144
     len: 81920
     pgoff: 0
     filename: "/lib/libminijailpreload.so"
@@ -77667,7 +77667,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 10031104
+    start: 10072064
     len: 114688
     pgoff: 0
     filename: "/lib/ld-2.33.so"
@@ -77699,7 +77699,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 10145792
+    start: 561152
     len: 4096
     pgoff: 0
     filename: "[vdso]"
@@ -77730,7 +77730,7 @@ events {
   mmap_event {
     pid: 2139
     tid: 2139
-    start: 2015232
+    start: 565248
     len: 4096
     pgoff: 0
     filename: "[vectors]"
@@ -110562,7 +110562,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 2269184
+    start: 2293760
     len: 90112
     pgoff: 0
     filename: "/usr/lib/libnssutil3.so"
@@ -110594,7 +110594,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 2359296
+    start: 2383872
     len: 630784
     pgoff: 0
     filename: "/usr/lib/libnss3.so"
@@ -110690,7 +110690,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 2990080
+    start: 3162112
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libz.so.1.2.11"
@@ -110722,7 +110722,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 3047424
+    start: 3219456
     len: 49152
     pgoff: 0
     filename: "/usr/lib/libgcc_s.so.1"
@@ -110754,7 +110754,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 3162112
+    start: 3014656
     len: 77824
     pgoff: 0
     filename: "/usr/lib/libbase-crypto.so"
@@ -110850,7 +110850,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 3096576
+    start: 3268608
     len: 4096
     pgoff: 0
     filename: "/usr/lib/libabsl_exponential_biased.so.2111.0.0"
@@ -110882,7 +110882,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 3100672
+    start: 2191360
     len: 24576
     pgoff: 0
     filename: "/usr/lib/libabsl_int128.so.2111.0.0"
@@ -111010,7 +111010,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 5967872
+    start: 3092480
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libdouble-conversion.so.3.1.5"
@@ -111042,7 +111042,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 6025216
+    start: 5967872
     len: 348160
     pgoff: 0
     filename: "/lib/libm-2.33.so"
@@ -111074,7 +111074,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 6373376
+    start: 6316032
     len: 1474560
     pgoff: 0
     filename: "/usr/lib/libcrypto.so.1.1"
@@ -111106,7 +111106,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 7847936
+    start: 7790592
     len: 57344
     pgoff: 0
     filename: "/usr/lib/libbase-policy.so"
@@ -111138,7 +111138,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 7905280
+    start: 7847936
     len: 253952
     pgoff: 0
     filename: "/usr/lib/libchaps.so"
@@ -111170,7 +111170,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 8159232
+    start: 8101888
     len: 1773568
     pgoff: 0
     filename: "/usr/lib/libprotobuf.so.22.0.4"
@@ -111202,7 +111202,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 9932800
+    start: 9875456
     len: 1556480
     pgoff: 0
     filename: "/usr/lib/libsystem_api.so"
@@ -111234,7 +111234,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 11489280
+    start: 11431936
     len: 69632
     pgoff: 0
     filename: "/lib/libpthread-2.33.so"
@@ -111266,7 +111266,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 3125248
+    start: 3272704
     len: 8192
     pgoff: 0
     filename: "/lib/libdl-2.33.so"
@@ -111298,7 +111298,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 3133440
+    start: 11501568
     len: 12288
     pgoff: 0
     filename: "/lib/libcap.so.2.26"
@@ -111330,7 +111330,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 11558912
+    start: 11513856
     len: 937984
     pgoff: 0
     filename: "/lib/libc-2.33.so"
@@ -111362,7 +111362,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 12496896
+    start: 12451840
     len: 106496
     pgoff: 0
     filename: "/usr/lib/libc++abi.so.1.0"
@@ -111394,7 +111394,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 12603392
+    start: 12558336
     len: 622592
     pgoff: 0
     filename: "/usr/lib/libc++.so.1.0"
@@ -111426,7 +111426,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 13225984
+    start: 13180928
     len: 778240
     pgoff: 0
     filename: "/usr/lib/libmojo.so"
@@ -111458,7 +111458,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 14004224
+    start: 13959168
     len: 200704
     pgoff: 0
     filename: "/usr/lib/libbase-dbus.so"
@@ -111490,7 +111490,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 14204928
+    start: 14159872
     len: 1159168
     pgoff: 0
     filename: "/usr/lib/libbase-core.so"
@@ -111522,7 +111522,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 15364096
+    start: 15319040
     len: 282624
     pgoff: 0
     filename: "/usr/lib/libbrillo-core.so"
@@ -111554,7 +111554,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 15646720
+    start: 15601664
     len: 483328
     pgoff: 0
     filename: "/usr/lib/libkeymaster.so"
@@ -111586,7 +111586,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 16130048
+    start: 16084992
     len: 610304
     pgoff: 0
     filename: "/usr/lib/libarckeymaster_context.so"
@@ -111618,7 +111618,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 16740352
+    start: 16695296
     len: 81920
     pgoff: 0
     filename: "/lib/libminijailpreload.so"
@@ -111650,7 +111650,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 16822272
+    start: 16777216
     len: 114688
     pgoff: 0
     filename: "/lib/ld-2.33.so"
@@ -111682,7 +111682,7 @@ events {
   mmap_event {
     pid: 3336
     tid: 3336
-    start: 3145728
+    start: 3149824
     len: 4096
     pgoff: 0
     filename: "[vdso]"
@@ -134860,7 +134860,7 @@ events {
   mmap_event {
     pid: 3663
     tid: 3663
-    start: 2961408
+    start: 3153920
     len: 81920
     pgoff: 0
     filename: "/system/lib/liblog.so"
@@ -134892,7 +134892,7 @@ events {
   mmap_event {
     pid: 3663
     tid: 3663
-    start: 3219456
+    start: 3411968
     len: 602112
     pgoff: 0
     filename: "/system/lib/libc++.so"
@@ -134924,7 +134924,7 @@ events {
   mmap_event {
     pid: 3663
     tid: 3663
-    start: 4038656
+    start: 4231168
     len: 114688
     pgoff: 0
     filename: "/system/lib/liblzma.so"
@@ -134956,7 +134956,7 @@ events {
   mmap_event {
     pid: 3663
     tid: 3663
-    start: 4153344
+    start: 4345856
     len: 24576
     pgoff: 0
     filename: "/system/lib/libhidlmemory.so"
@@ -134988,7 +134988,7 @@ events {
   mmap_event {
     pid: 3663
     tid: 3663
-    start: 4255744
+    start: 4497408
     len: 90112
     pgoff: 0
     filename: "/system/lib/android.hidl.memory@1.0.so"
@@ -135020,7 +135020,7 @@ events {
   mmap_event {
     pid: 3663
     tid: 3663
-    start: 4534272
+    start: 2953216
     len: 69632
     pgoff: 0
     filename: "/system/lib/android.hardware.cas.native@1.0.so"
@@ -135052,7 +135052,7 @@ events {
   mmap_event {
     pid: 3663
     tid: 3663
-    start: 4603904
+    start: 3022848
     len: 61440
     pgoff: 0
     filename: "/system/lib/android.hidl.memory.token@1.0.so"
@@ -135084,7 +135084,7 @@ events {
   mmap_event {
     pid: 3663
     tid: 3663
-    start: 4665344
+    start: 4702208
     len: 122880
     pgoff: 0
     filename: "/system/lib/libhwbinder.so"
@@ -135148,7 +135148,7 @@ events {
   mmap_event {
     pid: 3663
     tid: 3663
-    start: 4345856
+    start: 5873664
     len: 4096
     pgoff: 0
     filename: "[vdso]"
@@ -170778,7 +170778,7 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 191727896
+      from_ip: 191801624
       to_ip: 102267462
       mispredicted: false
       predicted: true
@@ -170789,8 +170789,8 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 191727780
-      to_ip: 191727892
+      from_ip: 191801508
+      to_ip: 191801620
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -170800,8 +170800,8 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 191727772
-      to_ip: 191727696
+      from_ip: 191801500
+      to_ip: 191801424
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -170811,8 +170811,8 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 191727640
-      to_ip: 191727680
+      from_ip: 191801368
+      to_ip: 191801408
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -170822,8 +170822,8 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 191727496
-      to_ip: 191727604
+      from_ip: 191801224
+      to_ip: 191801332
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -170834,7 +170834,7 @@ events {
     }
     branch_stack {
       from_ip: 175472824
-      to_ip: 191727488
+      to_ip: 191801216
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -170943,7 +170943,7 @@ events {
     size: 216
   }
   sample_event {
-    ip: 222235248
+    ip: 222259824
     pid: 1697
     tid: 1697
     sample_time_ns: 69460237138
@@ -170951,8 +170951,8 @@ events {
     period: 149
     cpu: 1
     branch_stack {
-      from_ip: 222233678
-      to_ip: 222235218
+      from_ip: 222258254
+      to_ip: 222259794
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -170962,8 +170962,8 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 222233622
-      to_ip: 222233642
+      from_ip: 222258198
+      to_ip: 222258218
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -170973,8 +170973,8 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 222233676
-      to_ip: 222233520
+      from_ip: 222258252
+      to_ip: 222258096
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -170984,8 +170984,8 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 222233622
-      to_ip: 222233642
+      from_ip: 222258198
+      to_ip: 222258218
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -170995,8 +170995,8 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 222233728
-      to_ip: 222233592
+      from_ip: 222258304
+      to_ip: 222258168
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -171006,8 +171006,8 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 222233590
-      to_ip: 222233696
+      from_ip: 222258166
+      to_ip: 222258272
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -171028,7 +171028,7 @@ events {
     size: 744
   }
   sample_event {
-    ip: 223852774
+    ip: 223877350
     pid: 1697
     tid: 1697
     sample_time_ns: 69460237138
@@ -171036,8 +171036,8 @@ events {
     period: 161
     cpu: 2
     branch_stack {
-      from_ip: 222247896
-      to_ip: 223852768
+      from_ip: 222272472
+      to_ip: 223877344
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -171047,8 +171047,8 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 222226342
-      to_ip: 222247892
+      from_ip: 222250918
+      to_ip: 222272468
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -171058,8 +171058,8 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 222226294
-      to_ip: 222226314
+      from_ip: 222250870
+      to_ip: 222250890
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -171069,8 +171069,8 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 222247888
-      to_ip: 222226260
+      from_ip: 222272464
+      to_ip: 222250836
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -171080,8 +171080,8 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 222446682
-      to_ip: 222247848
+      from_ip: 222471258
+      to_ip: 222272424
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -171091,8 +171091,8 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 222445682
-      to_ip: 222446658
+      from_ip: 222470258
+      to_ip: 222471234
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -171103,7 +171103,7 @@ events {
     }
     branch_stack {
       from_ip: 201178532
-      to_ip: 222445680
+      to_ip: 222470256
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -171572,7 +171572,7 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 191727896
+      from_ip: 191801624
       to_ip: 102267462
       mispredicted: false
       predicted: true
@@ -171583,8 +171583,8 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 191727780
-      to_ip: 191727892
+      from_ip: 191801508
+      to_ip: 191801620
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -171594,8 +171594,8 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 191727772
-      to_ip: 191727696
+      from_ip: 191801500
+      to_ip: 191801424
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -171605,8 +171605,8 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 191727640
-      to_ip: 191727680
+      from_ip: 191801368
+      to_ip: 191801408
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -171616,8 +171616,8 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 191727496
-      to_ip: 191727604
+      from_ip: 191801224
+      to_ip: 191801332
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -171628,7 +171628,7 @@ events {
     }
     branch_stack {
       from_ip: 175472824
-      to_ip: 191727488
+      to_ip: 191801216
       mispredicted: false
       predicted: true
       in_transaction: false
@@ -171899,7 +171899,7 @@ events {
       spec: 0
     }
     branch_stack {
-      from_ip: 183606508
+      from_ip: 14974188
       to_ip: 102265564
       mispredicted: false
       predicted: true
@@ -171911,7 +171911,7 @@ events {
     }
     branch_stack {
       from_ip: 175458840
-      to_ip: 183606472
+      to_ip: 14974152
       mispredicted: false
       predicted: true
       in_transaction: false

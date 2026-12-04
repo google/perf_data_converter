@@ -4,10 +4,13 @@
 
 #include "address_mapper.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <ios>
 #include <memory>
+#include <utility>
+#include <vector>
 
 #include "base/logging.h"
 #include "compat/test.h"
@@ -74,7 +77,7 @@ class AddressMapperTestPeer {
  public:
   // Returns the number of address ranges that are currently mapped.
   static size_t GetNumMappedRanges(const AddressMapper& mapper) {
-    return mapper.mappings_.size();
+    return mapper.real_addr_to_mapped_range_.size();
   }
 
   // Returns the maximum length of quipper space containing mapped areas.
@@ -83,13 +86,127 @@ class AddressMapperTestPeer {
   static uint64_t GetMaxMappedLength(const AddressMapper& mapper) {
     if (mapper.IsEmpty()) return 0;
 
-    uint64_t min = mapper.mappings_.begin()->mapped_addr;
+    uint64_t min = 0;
+    if (!mapper.free_gaps_by_addr_.empty() &&
+        mapper.free_gaps_by_addr_.begin()->first == 0) {
+      min = mapper.free_gaps_by_addr_.begin()->second;
+    }
 
-    AddressMapper::MappingList::const_iterator iter = mapper.mappings_.end();
-    --iter;
-    uint64_t max = iter->mapped_addr + iter->size;
+    uint64_t max = UINT64_MAX;
+    if (!mapper.free_gaps_by_addr_.empty() &&
+        mapper.free_gaps_by_addr_.rbegin()->second == UINT64_MAX) {
+      max = mapper.free_gaps_by_addr_.rbegin()->first;
+    }
 
     return max - min;
+  }
+
+  // Verifies all internal invariants of |mapper|:
+  // - Real-space ranges are non-empty, non-overflowing, and pairwise disjoint.
+  // - Mapped ranges and free gaps partition [0, UINT64_MAX) with no overlaps.
+  // - Free gaps in |free_gaps_by_addr_| are non-empty and maximally coalesced.
+  // - |free_gaps_by_size_| matches all positive-usable-size free gaps 1:1.
+  // - Every mapped range preserves page alignment when |page_alignment_| != 0.
+  static testing::AssertionResult VerifyInvariants(
+      const AddressMapper& mapper) {
+    std::vector<std::pair<uint64_t, uint64_t>> intervals;
+    intervals.reserve(mapper.real_addr_to_mapped_range_.size() +
+                      mapper.free_gaps_by_addr_.size());
+
+    uint64_t prev_real_end = 0;
+    bool has_prev_real = false;
+    for (const auto& entry : mapper.real_addr_to_mapped_range_) {
+      const auto& range = entry.second;
+      if (entry.first != range.real_addr) {
+        return testing::AssertionFailure()
+               << "Map key 0x" << std::hex << entry.first
+               << " != range.real_addr 0x" << range.real_addr;
+      }
+      if (range.size == 0) {
+        return testing::AssertionFailure() << "Zero-size range at real_addr 0x"
+                                           << std::hex << range.real_addr;
+      }
+      const uint64_t real_end = range.real_addr + range.size - 1;
+      if (real_end < range.real_addr) {
+        return testing::AssertionFailure()
+               << "Real-space overflow for range at 0x" << std::hex
+               << range.real_addr << " size 0x" << range.size;
+      }
+      if (has_prev_real && prev_real_end >= range.real_addr) {
+        return testing::AssertionFailure()
+               << "Overlapping real-space ranges: prev_end 0x" << std::hex
+               << prev_real_end << " >= next start 0x" << range.real_addr;
+      }
+      prev_real_end = real_end;
+      has_prev_real = true;
+
+      if (range.size > UINT64_MAX - range.mapped_addr) {
+        return testing::AssertionFailure()
+               << "Quipper-space overflow for mapped_addr 0x" << std::hex
+               << range.mapped_addr << " size 0x" << range.size;
+      }
+      if (mapper.page_alignment_ != 0 &&
+          mapper.GetAlignedOffset(range.real_addr) !=
+              mapper.GetAlignedOffset(range.mapped_addr)) {
+        return testing::AssertionFailure()
+               << "Alignment mismatch: real_addr 0x" << std::hex
+               << range.real_addr << " mapped_addr 0x" << range.mapped_addr;
+      }
+      intervals.emplace_back(range.mapped_addr, range.mapped_addr + range.size);
+    }
+
+    uint64_t prev_free_end = 0;
+    bool has_prev_free = false;
+    size_t expected_size_entries = 0;
+    for (const auto& gap : mapper.free_gaps_by_addr_) {
+      if (gap.first >= gap.second) {
+        return testing::AssertionFailure()
+               << "Empty/inverted free gap [0x" << std::hex << gap.first
+               << ", 0x" << gap.second << ")";
+      }
+      if (has_prev_free && prev_free_end >= gap.first) {
+        return testing::AssertionFailure()
+               << "Uncoalesced or overlapping free gaps: prev_end 0x"
+               << std::hex << prev_free_end << ", next start 0x" << gap.first;
+      }
+      prev_free_end = gap.second;
+      has_prev_free = true;
+
+      const uint64_t usable = mapper.GetUsableSize(gap.first, gap.second);
+      if (usable > 0) {
+        ++expected_size_entries;
+        if (mapper.free_gaps_by_size_.count(
+                AddressMapper::FreeGapSizeKey{usable, gap.first}) != 1U) {
+          return testing::AssertionFailure()
+                 << "Missing free_gaps_by_size_ entry for usable=0x" << std::hex
+                 << usable << " gap_start=0x" << gap.first;
+        }
+      }
+      intervals.emplace_back(gap.first, gap.second);
+    }
+    if (expected_size_entries != mapper.free_gaps_by_size_.size()) {
+      return testing::AssertionFailure()
+             << "free_gaps_by_size_ size mismatch: expected "
+             << expected_size_entries << ", got "
+             << mapper.free_gaps_by_size_.size();
+    }
+
+    std::sort(intervals.begin(), intervals.end());
+    uint64_t cursor = 0;
+    for (const auto& interval : intervals) {
+      if (cursor != interval.first) {
+        return testing::AssertionFailure()
+               << "Quipper-space partition mismatch: expected 0x" << std::hex
+               << cursor << ", got 0x" << interval.first;
+      }
+      cursor = interval.second;
+    }
+    if (cursor != UINT64_MAX) {
+      return testing::AssertionFailure()
+             << "Quipper-space partition ended at 0x" << std::hex << cursor
+             << " instead of UINT64_MAX";
+    }
+    return testing::AssertionSuccess();
   }
 
   static bool MapWithIDInternal(AddressMapper& mapper, uint64_t real_addr,
@@ -499,6 +616,9 @@ TEST_F(AddressMapperTest, MisalignedSplitRangeWithPageAlignment) {
   // The misaligned mapping should not find enough space to split the existing
   // range. It is not allowed to move the existing mapping.
   EXPECT_FALSE(MapRange(kMisalignedRange, true, false));
+  EXPECT_EQ(1U, AddressMapperTestPeer::GetNumMappedRanges(*mapper_));
+  TestMappedRange(kRange0, 0);
+  EXPECT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
 }
 
 // Have one mapping in the middle of another, with a nonzero page alignment
@@ -522,6 +642,364 @@ TEST_F(AddressMapperTest, MisalignedSplitRangeWithJitSupport) {
   TestMappedRange(kRange0Head, 0);
   TestMappedRange(kJittedRange, 0x2800);
   TestMappedRange(kRange0Tail, 0x5800);
+  EXPECT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+}
+
+// Verify best-fit hole selection and coalescing of adjacent unmapped gaps.
+TEST_F(AddressMapperTest, BestFitHoleReuseAndCoalescing) {
+  mapper_ = std::make_unique<AddressMapper>(0x1000);
+
+  // Map 5 ranges: [0..4K), [4K..20K), [20K..24K), [24K..32K), [32K..36K).
+  const Range r0(0x100000, 0x1000, 0, 0);
+  const Range r1(0x200000, 0x4000, 1, 0);  // mapped at [0x1000, 0x5000)
+  const Range r2(0x300000, 0x1000, 2, 0);  // mapped at [0x5000, 0x6000)
+  const Range r3(0x400000, 0x2000, 3, 0);  // mapped at [0x6000, 0x8000)
+  const Range r4(0x500000, 0x1000, 4, 0);  // mapped at [0x8000, 0x9000)
+  for (const Range& r : {r0, r1, r2, r3, r4}) {
+    ASSERT_TRUE(MapRange(r, true, false));
+  }
+
+  // Overwrite r1 with a larger range (0x6000), leaving a 0x4000 hole at 0x1000,
+  // and overwrite r3 with a larger range (0x6000), leaving a 0x2000 hole at
+  // 0x6000.
+  const Range r1_big(0x200000, 0x6000, 11, 0);
+  const Range r3_big(0x400000, 0x6000, 13, 0);
+  ASSERT_TRUE(MapRange(r1_big, true, false));
+  ASSERT_TRUE(MapRange(r3_big, true, false));
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+
+  // A 0x2000 mapping should pick the best-fit 0x2000 hole at 0x6000 rather than
+  // splitting the 0x4000 hole at 0x1000.
+  const Range fit_small(0x600000, 0x2000, 14, 0);
+  ASSERT_TRUE(MapRange(fit_small, true, false));
+  TestMappedRange(fit_small, 0x6000);
+
+  // Now unmap r2 (0x5000..0x6000) and fit_small (0x6000..0x8000) by replacing
+  // them with larger mappings that won't fit in the freed spots, coalescing
+  // [0x1000, 0x5000) + [0x5000, 0x6000) + [0x6000, 0x8000) into a single 0x7000
+  // gap at 0x1000.
+  ASSERT_TRUE(MapRange(Range(0x300000, 0x8000, 22, 0), true, false));
+  ASSERT_TRUE(MapRange(Range(0x600000, 0x8000, 24, 0), true, false));
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+
+  const Range fit_coalesced(0x700000, 0x7000, 25, 0);
+  ASSERT_TRUE(MapRange(fit_coalesced, true, false));
+  TestMappedRange(fit_coalesced, 0x1000);
+  EXPECT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+}
+
+// Verify many non-page-aligned, sub-page mappings (e.g. BPF JIT regions) with
+// overwrites, unmaps, and alignment-sliver coalescing.
+TEST_F(AddressMapperTest, NonPageAlignedSubPageMappings) {
+  constexpr uint64_t kPageMask = 0xfff;
+  mapper_ = std::make_unique<AddressMapper>(0x1000);
+
+  // Mimic BPF JIT mappings: unaligned starts and sub-page / unaligned lengths.
+  std::vector<Range> ranges;
+  uint64_t real_cursor = UINT64_C(0xffffffffc0000090);
+  const uint64_t lengths[] = {0xe6, 0x5c7, 0x7561, 0x120, 0xf80, 0x230, 0x1100};
+  for (int i = 0; i < 200; ++i) {
+    uint64_t len = lengths[i % arraysize(lengths)];
+    ranges.emplace_back(real_cursor, len, i + 1, 0);
+    ASSERT_TRUE(MapRange(ranges.back(), true, false));
+    real_cursor += len + 0x137;
+  }
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+
+  // Verify every range preserves its page offset and looks up cleanly.
+  for (const Range& r : ranges) {
+    uint64_t mapped_addr = 0;
+    uint64_t id = 0;
+    uint64_t offset = 0;
+    ASSERT_TRUE(mapper_->GetMappedAddressIDAndOffset(r.addr, &mapped_addr, &id,
+                                                     &offset));
+    EXPECT_EQ(r.addr & kPageMask, mapped_addr & kPageMask);
+    EXPECT_EQ(r.id, id);
+    EXPECT_EQ(0U, offset);
+  }
+
+  // Overwrite a contiguous span covering half of the unaligned mappings with a
+  // single large page-aligned mapping, forcing coalescing of all the tiny
+  // alignment slivers in between.
+  const uint64_t span_start = ranges[20].addr & ~kPageMask;
+  const uint64_t span_end =
+      ((ranges[120].addr + ranges[120].size) + kPageMask) & ~kPageMask;
+  const Range big_replacement(span_start, span_end - span_start, 9999, 0x1000);
+  ASSERT_TRUE(MapRange(big_replacement, true, false));
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+
+  uint64_t mapped_addr = 0;
+  uint64_t id = 0;
+  uint64_t offset = 0;
+  ASSERT_TRUE(mapper_->GetMappedAddressIDAndOffset(big_replacement.addr,
+                                                   &mapped_addr, &id, &offset));
+  EXPECT_EQ(0U, mapped_addr & kPageMask);
+  EXPECT_EQ(big_replacement.id, id);
+  EXPECT_EQ(big_replacement.base_offset, offset);
+
+  const uint64_t span_last = span_end - 1;
+  ASSERT_TRUE(mapper_->GetMappedAddressIDAndOffset(span_last, &mapped_addr, &id,
+                                                   &offset));
+  EXPECT_EQ(big_replacement.id, id);
+  EXPECT_EQ(big_replacement.base_offset + (span_last - span_start), offset);
+
+  for (const Range& r : ranges) {
+    if (r.addr + r.size <= span_start || r.addr >= span_end) {
+      ASSERT_TRUE(mapper_->GetMappedAddressIDAndOffset(r.addr, &mapped_addr,
+                                                       &id, &offset));
+      EXPECT_EQ(r.addr & kPageMask, mapped_addr & kPageMask);
+      EXPECT_EQ(r.id, id);
+      EXPECT_EQ(0U, offset);
+    } else if (r.addr >= span_start && r.addr + r.size <= span_end) {
+      ASSERT_TRUE(mapper_->GetMappedAddressIDAndOffset(r.addr, &mapped_addr,
+                                                       &id, &offset));
+      EXPECT_EQ(big_replacement.id, id);
+      EXPECT_EQ(big_replacement.base_offset + (r.addr - span_start), offset);
+    }
+  }
+}
+
+// Verify hole reuse succeeds when the tail of quipper space reaches UINT64_MAX
+// and has zero unmapped space left after the last mapping.
+TEST_F(AddressMapperTest, ReuseSpaceWhenTailIsFull) {
+  mapper_ = std::make_unique<AddressMapper>(0);
+  ASSERT_TRUE(MapRange(Range(0, UINT64_MAX, 1, 0), true, false));
+
+  // Split into [0, 0x10000), [0x10000, 0x11000), [0x11000, 0x12000),
+  // [0x12000, 0x13000), and [0x13000, UINT64_MAX). The last range still
+  // reaches UINT64_MAX so the tail has 0 bytes of free space after it.
+  ASSERT_TRUE(MapRange(Range(0x10000, 0x1000, 2, 0), true, false));
+  ASSERT_TRUE(MapRange(Range(0x12000, 0x1000, 3, 0), true, false));
+
+  // Overwrite across the boundary of [0x10000, 0x11000) and [0x11000, 0x12000),
+  // deleting both to create a free hole while [0x13000, UINT64_MAX) remains
+  // mapped.
+  ASSERT_TRUE(MapRange(Range(0x10800, 0x1000, 4, 0), true, false));
+  EXPECT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+
+  uint64_t mapped_addr = 0;
+  EXPECT_TRUE(mapper_->GetMappedAddress(0x10800, &mapped_addr));
+  EXPECT_EQ(0x10000U, mapped_addr);
+}
+
+// Verify copy-constructed and copy-assigned AddressMapper instances are
+// independent (used by PerfParser copy-on-write on FORK).
+TEST_F(AddressMapperTest, CopyConstructorIndependent) {
+  mapper_ = std::make_unique<AddressMapper>(0x1000);
+  ASSERT_TRUE(MapRange(Range(0x10000, 0x4000, 1, 0), true, false));
+  ASSERT_TRUE(MapRange(Range(0x20100, 0x300, 2, 0x100), true, false));
+
+  AddressMapper copy(*mapper_);
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(copy));
+
+  // Mutate the copy: split range 1 and overwrite range 2.
+  ASSERT_TRUE(copy.MapWithID(0x11000, 0x1000, 3, 0, false));
+  ASSERT_TRUE(copy.MapWithID(0x20000, 0x2000, 4, 0, false));
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(copy));
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+
+  // Original must be unchanged.
+  EXPECT_EQ(2U, AddressMapperTestPeer::GetNumMappedRanges(*mapper_));
+  EXPECT_EQ(4U, AddressMapperTestPeer::GetNumMappedRanges(copy));
+  uint64_t mapped_addr = 0;
+  uint64_t id = 0;
+  uint64_t offset = 0;
+  ASSERT_TRUE(mapper_->GetMappedAddressIDAndOffset(0x11000, &mapped_addr, &id,
+                                                   &offset));
+  EXPECT_EQ(1U, id);
+  ASSERT_TRUE(
+      copy.GetMappedAddressIDAndOffset(0x11000, &mapped_addr, &id, &offset));
+  EXPECT_EQ(3U, id);
+
+  // Also verify copy assignment produces an independent copy.
+  AddressMapper assigned(0);
+  assigned = *mapper_;
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(assigned));
+  ASSERT_TRUE(assigned.MapWithID(0x30000, 0x1000, 5, 0, false));
+  EXPECT_TRUE(AddressMapperTestPeer::VerifyInvariants(assigned));
+  EXPECT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+  EXPECT_EQ(2U, AddressMapperTestPeer::GetNumMappedRanges(*mapper_));
+  EXPECT_EQ(3U, AddressMapperTestPeer::GetNumMappedRanges(assigned));
+}
+
+// Verify repeated overwrites reuse space without growing quipper space
+// unboundedly.
+TEST_F(AddressMapperTest, OverwriteChurnReusesSpace) {
+  mapper_ = std::make_unique<AddressMapper>(0x1000);
+  constexpr uint64_t kNumRanges = 2000;
+  for (uint64_t i = 0; i < kNumRanges; ++i) {
+    ASSERT_TRUE(
+        MapRange(Range(0x100000 + i * 0x4000, 0x2000, i, 0), true, false));
+  }
+  const uint64_t initial_span =
+      AddressMapperTestPeer::GetMaxMappedLength(*mapper_);
+
+  // Repeatedly overwrite existing ranges with overlapping same-sized ranges.
+  for (uint64_t round = 0; round < 5; ++round) {
+    for (uint64_t i = 0; i < kNumRanges; ++i) {
+      uint64_t addr = 0x100000 + i * 0x4000 + ((round & 1) ? 0 : 0x1000);
+      ASSERT_TRUE(MapRange(Range(addr, 0x2000, (round + 1) * kNumRanges + i, 0),
+                           true, false));
+    }
+  }
+  EXPECT_EQ(kNumRanges, AddressMapperTestPeer::GetNumMappedRanges(*mapper_));
+  EXPECT_LE(AddressMapperTestPeer::GetMaxMappedLength(*mapper_),
+            initial_span + 0x4000);
+  EXPECT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+}
+
+// Verify rejecting a range whose size + page_offset exceeds UINT64_MAX leaves
+// existing overlapping mappings intact, while the exact UINT64_MAX - offset
+// boundary succeeds.
+TEST_F(AddressMapperTest, RejectSizePlusPageOffsetOverflowPreservesState) {
+  mapper_ = std::make_unique<AddressMapper>(0x1000);
+  const Range kExisting(0x10000, 0x4000, 1, 0x500);
+  ASSERT_TRUE(MapRange(kExisting, true, false));
+
+  // real_addr + size - 1 == UINT64_MAX passes real-space overflow check, but
+  // size + page_offset (0x100) overflows UINT64_MAX.
+  EXPECT_FALSE(MapRange(Range(0x100, UINT64_MAX - 0xff, 2, 0), true, false));
+  EXPECT_EQ(1U, AddressMapperTestPeer::GetNumMappedRanges(*mapper_));
+  TestMappedRange(kExisting, 0);
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+
+  // Exact boundary: size + page_offset == UINT64_MAX succeeds.
+  EXPECT_TRUE(MapRange(Range(0x100, UINT64_MAX - 0x100, 3, 0), true, false));
+  EXPECT_EQ(1U, AddressMapperTestPeer::GetNumMappedRanges(*mapper_));
+  EXPECT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+}
+
+// Verify allocation fails cleanly when quipper space [0, UINT64_MAX) is full
+// and the new mapping does not overlap any existing real-space range.
+TEST_F(AddressMapperTest, RejectWhenQuipperSpaceExhausted) {
+  mapper_ = std::make_unique<AddressMapper>(0);
+  ASSERT_TRUE(MapRange(Range(0, UINT64_MAX, 1, 0), true, false));
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+
+  // [UINT64_MAX, UINT64_MAX] does not intersect [0, UINT64_MAX - 1], so no
+  // existing range is unmapped and no quipper space remains.
+  EXPECT_FALSE(MapRange(Range(UINT64_MAX, 1, 2, 0), true, false));
+  EXPECT_EQ(1U, AddressMapperTestPeer::GetNumMappedRanges(*mapper_));
+  EXPECT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+}
+
+// Verify prefix-only, suffix-only, unaligned-old-range, and end-of-64-bit-space
+// aligned splits in SplitAndMap.
+TEST_F(AddressMapperTest, OneSidedAndEndOfSpaceSplits) {
+  mapper_ = std::make_unique<AddressMapper>(0x1000);
+
+  // Prefix split (gap_before == 0, gap_after > 0).
+  ASSERT_TRUE(MapRange(Range(0x10000, 0x6000, 1, 0x100), true, false));
+  ASSERT_TRUE(MapRange(Range(0x10000, 0x2000, 2, 0x500), true, false));
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+  TestMappedRange(Range(0x10000, 0x2000, 2, 0x500), 0);
+  TestMappedRange(Range(0x12000, 0x4000, 1, 0x2100), 0x2000);
+
+  // Suffix split (gap_before > 0, gap_after == 0).
+  ASSERT_TRUE(MapRange(Range(0x14000, 0x2000, 3, 0x900), true, false));
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+  TestMappedRange(Range(0x12000, 0x2000, 1, 0x2100), 0x2000);
+  TestMappedRange(Range(0x14000, 0x2000, 3, 0x900), 0x4000);
+
+  // Aligned split inside an unaligned old_range (both split points aligned).
+  ASSERT_TRUE(MapRange(Range(0x20300, 0x4000, 4, 0x300), true, false));
+  ASSERT_TRUE(MapRange(Range(0x21000, 0x2000, 5, 0), true, false));
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+  TestMappedRange(Range(0x20300, 0xd00, 4, 0x300), 0x6300);
+  TestMappedRange(Range(0x21000, 0x2000, 5, 0), 0x7000);
+  TestMappedRange(Range(0x23000, 0x1300, 4, 0x3000), 0x9000);
+
+  // Suffix split of a range whose end reaches 2^64 (real_addr + size wraps).
+  ASSERT_TRUE(
+      MapRange(Range(UINT64_C(0xffffffff00000000), UINT64_C(0x100000000), 6, 0),
+               true, false));
+  ASSERT_TRUE(MapRange(
+      Range(UINT64_C(0xffffffff80000000), UINT64_C(0x80000000), 7, 0x4000),
+      true, false));
+  EXPECT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+
+  uint64_t mapped_addr = 0;
+  uint64_t id = 0;
+  uint64_t offset = 0;
+  ASSERT_TRUE(mapper_->GetMappedAddressIDAndOffset(UINT64_C(0xffffffff00000000),
+                                                   &mapped_addr, &id, &offset));
+  EXPECT_EQ(6U, id);
+  EXPECT_EQ(0U, offset);
+  ASSERT_TRUE(mapper_->GetMappedAddressIDAndOffset(UINT64_MAX, &mapped_addr,
+                                                   &id, &offset));
+  EXPECT_EQ(7U, id);
+  EXPECT_EQ(UINT64_C(0x4000) + UINT64_C(0x7fffffff), offset);
+}
+
+// Verify equal-usable-size lowest-address tie-breaking, exact alignment_padding
+// vs alignment_padding + 1 sliver usability, unaligned-gap reuse for unaligned
+// mappings, and coalescing of zero-usable-size slivers.
+TEST_F(AddressMapperTest, BestFitTieBreakingAndUnalignedGapReuse) {
+  // Part 1: Lowest-address tie-breaking between equal usable_size holes.
+  mapper_ = std::make_unique<AddressMapper>(0x1000);
+  ASSERT_TRUE(MapRange(Range(0x10000, 0x1000, 0, 0), true, false));  // [0, 1K)
+  ASSERT_TRUE(MapRange(Range(0x20000, 0x2000, 1, 0), true, false));  // [1K, 3K)
+  ASSERT_TRUE(MapRange(Range(0x30000, 0x1000, 2, 0), true, false));  // [3K, 4K)
+  ASSERT_TRUE(MapRange(Range(0x40000, 0x2000, 3, 0), true, false));  // [4K, 6K)
+  ASSERT_TRUE(MapRange(Range(0x50000, 0x1000, 4, 0), true, false));  // [6K, 7K)
+
+  // Free the higher-address hole [0x4000, 0x6000) first, then [0x1000, 0x3000).
+  ASSERT_TRUE(MapRange(Range(0x40000, 0x4000, 13, 0), true, false));
+  ASSERT_TRUE(MapRange(Range(0x20000, 0x4000, 11, 0), true, false));
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+
+  const Range tie_first(0x60000, 0x2000, 20, 0);
+  const Range tie_second(0x70000, 0x2000, 21, 0);
+  ASSERT_TRUE(MapRange(tie_first, true, false));
+  ASSERT_TRUE(MapRange(tie_second, true, false));
+  TestMappedRange(tie_first, 0x1000);
+  TestMappedRange(tie_second, 0x4000);
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+
+  // Part 2: alignment_padding vs alignment_padding + 1 sliver boundary,
+  // unaligned-gap reuse, and zero-usable-size sliver coalescing.
+  mapper_ = std::make_unique<AddressMapper>(0x1000);
+  // [0x0, 0x100) leaves tail [0x100, UINT64_MAX) (alignment_padding = 0xf00).
+  ASSERT_TRUE(MapRange(Range(0x100000, 0x100, 1, 0), true, false));
+  // Maps at [0x1001, 0x2001), leaving sliver [0x100, 0x1001) with
+  // gap_size = 0xf01 == alignment_padding + 1 (usable_size == 1).
+  ASSERT_TRUE(MapRange(Range(0x200001, 0x1000, 2, 0), true, false));
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+
+  // A 1-byte aligned range must reuse [0x100, 0x1001) at 0x1000, shrinking the
+  // sliver to [0x100, 0x1000) (gap_size == alignment_padding, usable_size = 0).
+  const Range one_byte_in_sliver(0x300000, 1, 3, 0);
+  ASSERT_TRUE(MapRange(one_byte_in_sliver, true, false));
+  TestMappedRange(one_byte_in_sliver, 0x1000);
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+
+  // [0x100, 0x1000) now has usable_size == 0, so another 1-byte aligned range
+  // cannot fit there and lands at 0x3000 (leaving [0x2001, 0x3000), usable =
+  // 0).
+  const Range one_byte_after_sliver(0x400000, 1, 4, 0);
+  ASSERT_TRUE(MapRange(one_byte_after_sliver, true, false));
+  TestMappedRange(one_byte_after_sliver, 0x3000);
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+
+  // Map at [0x4200, 0x4300), leaving unaligned-start gap [0x3001, 0x4200)
+  // (usable_size == 0x200). An unaligned range with page_offset = 0x80 and
+  // size = 0x180 (required_size == 0x200) must reuse it at 0x4080.
+  ASSERT_TRUE(MapRange(Range(0x500200, 0x100, 5, 0), true, false));
+  const Range unaligned_in_gap(0x600080, 0x180, 6, 0);
+  ASSERT_TRUE(MapRange(unaligned_in_gap, true, false));
+  TestMappedRange(unaligned_in_gap, 0x4080);
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+
+  // Unmap [0x1001, 0x2001) by overwriting with a larger range, coalescing it
+  // with the zero-usable-size sliver [0x2001, 0x3000) into [0x1001, 0x3000)
+  // (usable_size == 0x1000), then verify a 0x1000 range reuses it at 0x2000.
+  ASSERT_TRUE(MapRange(Range(0x200000, 0x4000, 7, 0), true, false));
+  ASSERT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
+  const Range reuse_coalesced_sliver(0x700000, 0x1000, 8, 0);
+  ASSERT_TRUE(MapRange(reuse_coalesced_sliver, true, false));
+  TestMappedRange(reuse_coalesced_sliver, 0x2000);
+  EXPECT_TRUE(AddressMapperTestPeer::VerifyInvariants(*mapper_));
 }
 
 }  // namespace quipper

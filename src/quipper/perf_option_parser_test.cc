@@ -4,7 +4,9 @@
 
 #include "perf_option_parser.h"
 
+#include <optional>
 #include <string>
+#include <vector>
 
 #include "compat/test.h"
 
@@ -27,16 +29,18 @@ TEST(PerfOptionParserTest, GoodRecord) {
   EXPECT_TRUE(ValidatePerfCommandLine(
       {"perf", "record", "-a", "-e", "r412e:pp", "-g", "-c", "30007"}));
   EXPECT_TRUE(ValidatePerfCommandLine(
+      {"perf", "record", "-a", "-e", "cpu/event=0xd0,umask=0x81/pp"}));
+  EXPECT_TRUE(ValidatePerfCommandLine(
       {"perf", "record", "-a", "-e", "cs_etm/autofdo/"}));
+  EXPECT_TRUE(ValidatePerfCommandLine(
+      {"perf", "record", "-a", "-e", "cs_etm/autofdo/u", "-e",
+       "cs_etm/@tmc_etr0/", "-e", "{cycles,cs_etm//}"}));
   // Feedback report collection in ChromeOS.
   EXPECT_TRUE(
       ValidatePerfCommandLine({"perf", "record", "-a", "-g", "-F", "499"}));
-  EXPECT_TRUE(
-      ValidatePerfCommandLine({"perf", "record", "--all-cpus", "--event=cycles",
-                               "--count=1000003", "--branch-any"}));
+  EXPECT_TRUE(ValidatePerfCommandLine({"perf", "record", "--event=cycles"}));
   EXPECT_TRUE(ValidatePerfCommandLine(
       {"perf", "record", "--event", "cycles", "--count", "1000003"}));
-  EXPECT_TRUE(ValidatePerfCommandLine({"perf", "record", "--freq=499"}));
 }
 
 // Options that control the output format should only be specified by quipper.
@@ -81,6 +85,7 @@ TEST(PerfOptionParserTest, BadRecord_BannedAndUnusedOptions) {
   EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-p", "1"}));
   EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-t", "1"}));
   EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-r", "1"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "--realtime=1"}));
   EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-R"}));
   EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-C", "0"}));
   EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "--code-page-size"}));
@@ -97,7 +102,9 @@ TEST(PerfOptionParserTest, BadRecord_BannedAndUnusedOptions) {
   EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-N"}));
   EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-B"}));
   EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-G", "cgroup"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "--cgroup=cgroup"}));
   EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-u", "root"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "--uid=root"}));
   EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-j", "any_call"}));
   EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-W"}));
   EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "--transaction"}));
@@ -196,7 +203,7 @@ TEST(PerfOptionParserTest, ValueCommandAtEnd) {
 }
 
 TEST(PerfOptionParserTest, StrictGrammarAndControlChars) {
-  // Reject '=' on boolean options and empty or '-'-prefixed attached values.
+  // Reject '=' on boolean options and empty attached values.
   EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "--all-cpus=1"}));
   EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-a=1"}));
   EXPECT_FALSE(ValidatePerfCommandLine({"perf", "inject", "--strip=1"}));
@@ -232,6 +239,149 @@ TEST(PerfOptionParserTest, StrictGrammarAndControlChars) {
       {"perf", "record", "-e", std::string("cycles\0bad", 10)}));
   EXPECT_FALSE(ValidatePerfCommandLine(
       {"perf", "record", std::string("-a\0--output=/tmp/out", 20)}));
+}
+
+TEST(PerfOptionParserTest, CanonicalizesRecordOptions) {
+  std::optional<ParsedPerfCommand> parsed = ParsePerfCommandLine({
+      "perf",
+      "record",
+      "-a",
+      "-e",
+      "cycles:pppHG",
+      "-g",
+      "-b",
+      "-c",
+      "4000037",
+      "-F",
+      "499",
+  });
+  ASSERT_TRUE(parsed.has_value());
+  EXPECT_EQ(parsed->subcommand, PerfSubcommand::kRecord);
+  EXPECT_FALSE(parsed->has_etm_event);
+  const std::vector<std::string> expected = {
+      "--all-cpus",   "--event=cycles:pppHG", "-g",
+      "--branch-any", "--count=4000037",      "--freq=499",
+  };
+  EXPECT_EQ(parsed->canonical_options, expected);
+
+  // Re-parsing canonicalized tokens must be idempotent.
+  std::vector<std::string> reparse_args = {"perf", "record"};
+  reparse_args.insert(reparse_args.end(), parsed->canonical_options.begin(),
+                      parsed->canonical_options.end());
+  std::optional<ParsedPerfCommand> reparsed =
+      ParsePerfCommandLine(reparse_args);
+  ASSERT_TRUE(reparsed.has_value());
+  EXPECT_EQ(reparsed->canonical_options, expected);
+}
+
+TEST(PerfOptionParserTest, CanonicalizesInjectOptions) {
+  std::optional<ParsedPerfCommand> inject =
+      ParsePerfCommandLine({"perf", "inject", "--itrace=i512il", "--strip"});
+  ASSERT_TRUE(inject.has_value());
+  EXPECT_EQ(inject->subcommand, PerfSubcommand::kInject);
+  EXPECT_EQ(inject->canonical_options,
+            (std::vector<std::string>{"--itrace=i512il", "--strip"}));
+
+  std::optional<ParsedPerfCommand> inject_default_itrace =
+      ParsePerfCommandLine({"perf", "inject", "--itrace"});
+  ASSERT_TRUE(inject_default_itrace.has_value());
+  EXPECT_EQ(inject_default_itrace->canonical_options,
+            (std::vector<std::string>{"--itrace"}));
+}
+
+TEST(PerfOptionParserTest, DetectsEtmEvents) {
+  for (const std::vector<std::string>& cmd :
+       std::vector<std::vector<std::string>>{
+           {"perf", "record", "-a", "-e", "cs_etm//"},
+           {"perf", "record", "-a", "--event=cs_etm//"},
+           {"perf", "record", "-a", "--event", "cs_etm/autofdo/u"},
+           {"perf", "record", "-a", "-e", "cs_etm/@tmc_etr0/"},
+           {"perf", "record", "-a", "-e", "{cycles,cs_etm//}"},
+       }) {
+    std::optional<ParsedPerfCommand> parsed = ParsePerfCommandLine(cmd);
+    ASSERT_TRUE(parsed.has_value());
+    EXPECT_TRUE(parsed->has_etm_event);
+  }
+}
+
+TEST(PerfOptionParserTest, ValueValidators_CountAndFreq) {
+  // Count.
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-c", "0"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-c", "0100"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-c", "100abc"}));
+  EXPECT_FALSE(ValidatePerfCommandLine(
+      {"perf", "record", "-c", "99999999999999999999999"}));
+
+  // Frequency.
+  EXPECT_TRUE(ValidatePerfCommandLine({"perf", "record", "-F", "max"}));
+  EXPECT_TRUE(ValidatePerfCommandLine({"perf", "record", "-F", "499"}));
+  EXPECT_TRUE(ValidatePerfCommandLine({"perf", "record", "-F", "1000000"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-F", "0"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-F", "1000001"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-F", "0100"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-F", "fast"}));
+}
+
+TEST(PerfOptionParserTest, ValueValidators_EventAndItrace) {
+  // Event specifiers: reject shell chars, paths, unbalanced braces, BPF files.
+  EXPECT_FALSE(
+      ValidatePerfCommandLine({"perf", "record", "-e", "$;(*^:,.Non-sense!"}));
+  EXPECT_FALSE(
+      ValidatePerfCommandLine({"perf", "record", "-e", "/tmp/evil.o"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-e", "evil.o"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-e", "evil.O"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-e", "evil.c"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-e", "evil.bpf"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-e", "evil.obj"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-e", "evil.bc"}));
+  EXPECT_FALSE(
+      ValidatePerfCommandLine({"perf", "record", "-e", "dir/evil.o:u"}));
+  EXPECT_FALSE(
+      ValidatePerfCommandLine({"perf", "record", "-e", "{cycles,evil.o}"}));
+  EXPECT_FALSE(
+      ValidatePerfCommandLine({"perf", "record", "-e", "../etc/passwd"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-e", "./foo"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-e", ".cycles"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-e", "{cycles"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-e", "cycles}"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-e", "{}"}));
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-e", "{{cycles}}"}));
+
+  // Itrace values.
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "inject", "--itrace=i;rm"}));
+  EXPECT_FALSE(ValidatePerfCommandLine(
+      {"perf", "inject", "--itrace=" + std::string(65, 'i')}));
+}
+
+TEST(PerfOptionParserTest, FramingAndOccurrenceLimits) {
+  // Reject > 64 arguments.
+  std::vector<std::string> too_many_args = {"perf", "record"};
+  for (int i = 0; i < 63; ++i) {
+    too_many_args.push_back("-a");
+  }
+  EXPECT_FALSE(ValidatePerfCommandLine(too_many_args));
+
+  // Reject > 256-byte argument.
+  EXPECT_FALSE(
+      ValidatePerfCommandLine({"perf", "record", "-e", std::string(257, 'a')}));
+
+  // Reject duplicate scalar options.
+  EXPECT_FALSE(ValidatePerfCommandLine({"perf", "record", "-a", "-a"}));
+  EXPECT_FALSE(
+      ValidatePerfCommandLine({"perf", "record", "-c", "100", "-c", "200"}));
+  EXPECT_FALSE(
+      ValidatePerfCommandLine({"perf", "record", "-F", "100", "-F", "200"}));
+  EXPECT_FALSE(
+      ValidatePerfCommandLine({"perf", "inject", "--itrace", "--itrace=i"}));
+
+  // Allow up to 16 --event options, reject 17.
+  std::vector<std::string> sixteen_events = {"perf", "record"};
+  for (int i = 0; i < 16; ++i) {
+    sixteen_events.push_back("--event=cycles");
+  }
+  EXPECT_TRUE(ValidatePerfCommandLine(sixteen_events));
+  sixteen_events.push_back("--event=cycles");
+  EXPECT_FALSE(ValidatePerfCommandLine(sixteen_events));
 }
 
 }  // namespace quipper
