@@ -272,6 +272,23 @@ bool IsValidSeparateValue(std::string_view val) {
          !HasControlChars(val);
 }
 
+// Appends the canonical "<flag>=<value>" token to |out|. Fails if the token
+// would exceed kMaxArgLength, so every spelling of an option accepts the same
+// values and canonical output is always accepted when parsed again.
+bool AppendCanonicalValueOption(std::string_view flag, std::string_view value,
+                                std::vector<std::string>* out) {
+  if (flag.size() + 1 + value.size() > kMaxArgLength) {
+    return false;
+  }
+  std::string canonical;
+  canonical.reserve(flag.size() + 1 + value.size());
+  canonical.append(flag);
+  canonical.push_back('=');
+  canonical.append(value);
+  out->push_back(std::move(canonical));
+  return true;
+}
+
 template <size_t N>
 bool ParseSubcommandOptions(std::vector<std::string>::const_iterator begin_arg,
                             std::vector<std::string>::const_iterator end_arg,
@@ -349,12 +366,10 @@ bool ParseSubcommandOptions(std::vector<std::string>::const_iterator begin_arg,
           value->find("cs_etm") != std::string_view::npos) {
         parsed->has_etm_event = true;
       }
-      std::string canonical;
-      canonical.reserve(spec.canonical_flag.size() + 1 + value->size());
-      canonical.append(spec.canonical_flag);
-      canonical.push_back('=');
-      canonical.append(*value);
-      parsed->canonical_options.push_back(std::move(canonical));
+      if (!AppendCanonicalValueOption(spec.canonical_flag, *value,
+                                      &parsed->canonical_options)) {
+        return false;
+      }
     } else {
       // OptionType::kOptionalAttachedValue.
       const std::string_view attached = value.value_or(std::string_view{});
@@ -363,13 +378,9 @@ bool ParseSubcommandOptions(std::vector<std::string>::const_iterator begin_arg,
       }
       if (attached.empty()) {
         parsed->canonical_options.emplace_back(spec.canonical_flag);
-      } else {
-        std::string canonical;
-        canonical.reserve(spec.canonical_flag.size() + 1 + attached.size());
-        canonical.append(spec.canonical_flag);
-        canonical.push_back('=');
-        canonical.append(attached);
-        parsed->canonical_options.push_back(std::move(canonical));
+      } else if (!AppendCanonicalValueOption(spec.canonical_flag, attached,
+                                             &parsed->canonical_options)) {
+        return false;
       }
     }
   }

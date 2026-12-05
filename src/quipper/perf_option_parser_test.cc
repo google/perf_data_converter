@@ -384,4 +384,32 @@ TEST(PerfOptionParserTest, FramingAndOccurrenceLimits) {
   EXPECT_FALSE(ValidatePerfCommandLine(sixteen_events));
 }
 
+// Canonical tokens obey the same 256-byte limit as input tokens, so every
+// spelling of an option accepts the same values and canonical output always
+// re-parses to itself.
+TEST(PerfOptionParserTest, CanonicalTokensRespectArgLengthLimit) {
+  // "--event=" plus 248 bytes is exactly 256 bytes.
+  const std::string longest_event(248, 'a');
+  const std::vector<std::string> expected = {"--event=" + longest_event};
+  for (const std::vector<std::string>& cmd :
+       std::vector<std::vector<std::string>>{
+           {"perf", "record", "-e", longest_event},
+           {"perf", "record", "--event", longest_event},
+           {"perf", "record", "--event=" + longest_event},
+       }) {
+    std::optional<ParsedPerfCommand> parsed = ParsePerfCommandLine(cmd);
+    ASSERT_TRUE(parsed.has_value()) << cmd[2];
+    EXPECT_EQ(parsed->canonical_options, expected) << cmd[2];
+  }
+
+  // One more byte is rejected in every spelling, not only the attached one.
+  const std::string too_long_event(249, 'a');
+  EXPECT_FALSE(
+      ValidatePerfCommandLine({"perf", "record", "-e", too_long_event}));
+  EXPECT_FALSE(
+      ValidatePerfCommandLine({"perf", "record", "--event", too_long_event}));
+  EXPECT_FALSE(
+      ValidatePerfCommandLine({"perf", "record", "--event=" + too_long_event}));
+}
+
 }  // namespace quipper
