@@ -186,6 +186,7 @@ if (use.test) {
       "file_reader_test.cc",
       "perf_buildid_test.cc",
       "perf_data_utils_test.cc",
+      "perf_option_parser_differential_test.cc",
       "perf_option_parser_test.cc",
       "perf_parser_test.cc",
       "perf_reader_test.cc",

@@ -675,6 +675,26 @@ cc_test(
 )
 
 cc_test(
+    name = "perf_option_parser_differential_test",
+    size = "small",
+    srcs = ["perf_option_parser_differential_test.cc"],
+    data = [
+        "testdata/perf.data.singleprocess-3.8",
+    ],
+    tags = [
+        # Runs the checked-in x86-64 perf binary in google3.
+        "not_run:arm",
+    ],
+    deps = [
+        ":compat_gunit",
+        ":perf_option_parser",
+        ":scoped_temp_path",
+        ":test_runner",
+        ":test_utils",
+    ],
+)
+
+cc_test(
     name = "perf_buildid_test",
     srcs = ["perf_buildid_test.cc"],
     deps = [
