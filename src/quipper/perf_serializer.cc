@@ -13,6 +13,7 @@
 #include <cstring>
 #include <initializer_list>
 #include <iterator>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -1144,9 +1145,29 @@ bool PerfSerializer::SerializeBuildIDEvent(
 bool PerfSerializer::DeserializeBuildIDEvent(
     const PerfDataProto_PerfBuildID& from,
     malloced_unique_ptr<build_id_event>* to) const {
+  if (from.build_id_hash().size() > sizeof(build_id_event::build_id)) {
+    LOG(ERROR) << "Build-id hash is too big: " << from.build_id_hash().size()
+               << " > " << sizeof(build_id_event::build_id);
+    return false;
+  }
+
   const std::string& filename = from.filename();
+  constexpr size_t kMaxEventSize = std::numeric_limits<u16>::max();
+  if (filename.size() >= kMaxEventSize - sizeof(build_id_event)) {
+    LOG(ERROR) << "Build-id filename is too big: " << filename.size();
+    return false;
+  }
   size_t size =
       sizeof(build_id_event) + GetUint64AlignedStringLength(filename.size());
+  if (size > kMaxEventSize) {
+    LOG(ERROR) << "Build-id event size is too big: " << size;
+    return false;
+  }
+  
+  if (filename.find('\0') != std::string::npos) {
+    LOG(ERROR) << "Build-id filename contains embedded NUL byte.";
+    return false;
+  }
 
   malloced_unique_ptr<build_id_event>& event = *to;
   event.reset(CallocMemoryForBuildID(size));
@@ -1154,15 +1175,15 @@ bool PerfSerializer::DeserializeBuildIDEvent(
   event->header.size = size;
   event->header.misc = from.misc();
   event->pid = from.pid();
-  memcpy(event->build_id, from.build_id_hash().c_str(),
-         from.build_id_hash().size());
+  if (!from.build_id_hash().empty()) {
+    memcpy(event->build_id, from.build_id_hash().data(),
+           from.build_id_hash().size());
+  }
   if (event->header.misc & PERF_RECORD_MISC_BUILD_ID_SIZE)
     event->size = from.size();
 
   if (from.has_filename() && !filename.empty()) {
-    CHECK_GT(
-        snprintf(event->filename, filename.size() + 1, "%s", filename.c_str()),
-        0);
+    memcpy(event->filename, filename.data(), filename.size());
   }
   return true;
 }
