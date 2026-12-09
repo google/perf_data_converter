@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <limits>
 #include <map>
 #include <sstream>
 #include <string>
@@ -1355,6 +1356,125 @@ TEST(PerfSerializerTest, SerializesAndDeserializesBuildIDs) {
   EXPECT_EQ(std::string("file9"), raw_build_ids[8]->filename);
   EXPECT_EQ("0000000000000000000000000000000000000000",
             RawDataToHexString(raw_build_ids[8]->build_id, kBuildIDArraySize));
+}
+
+TEST(PerfSerializerTest, DeserializeBuildIDEventRejectsOversizedHash) {
+  PerfSerializer serializer;
+
+  // Exact maximum build ID size (20 bytes) succeeds.
+  {
+    PerfDataProto_PerfBuildID build_id;
+    build_id.set_misc(0);
+    build_id.set_pid(1234);
+    build_id.set_filename("x");
+    const std::string max_hash(sizeof(build_id_event::build_id), 'A');
+    build_id.set_build_id_hash(max_hash);
+
+    malloced_unique_ptr<build_id_event> event;
+    ASSERT_TRUE(serializer.DeserializeBuildIDEvent(build_id, &event));
+    ASSERT_NE(event, nullptr);
+    EXPECT_EQ(std::memcmp(event->build_id, max_hash.data(), max_hash.size()),
+              0);
+    EXPECT_STREQ(event->filename, "x");
+  }
+
+  // One byte past the maximum build ID size is rejected.
+  {
+    PerfDataProto_PerfBuildID build_id;
+    build_id.set_misc(0);
+    build_id.set_pid(1234);
+    build_id.set_filename("x");
+    build_id.set_build_id_hash(
+        std::string(sizeof(build_id_event::build_id) + 1, 'A'));
+
+    malloced_unique_ptr<build_id_event> event;
+    EXPECT_FALSE(serializer.DeserializeBuildIDEvent(build_id, &event));
+    EXPECT_EQ(event, nullptr);
+  }
+
+  // End-to-end PerfDataProto -> raw perf.data conversion rejects an oversized
+  // build_id_hash.
+  {
+    PerfDataProto perf_data_proto;
+    perf_data_proto.add_metadata_mask(1ULL << HEADER_BUILD_ID);
+    PerfDataProto_PerfBuildID* build_id = perf_data_proto.add_build_ids();
+    build_id->set_misc(0);
+    build_id->set_pid(1234);
+    build_id->set_filename("x");
+    build_id->set_build_id_hash(std::string(512, 'A'));
+
+    PerfReader reader;
+    ASSERT_TRUE(reader.Deserialize(perf_data_proto));
+    std::vector<char> output;
+    EXPECT_FALSE(reader.WriteToVector(&output));
+
+    ScopedTempFile output_file;
+    ASSERT_FALSE(output_file.path().empty());
+    EXPECT_FALSE(DeserializeToFile(perf_data_proto, output_file.path()));
+  }
+
+  // End-to-end conversion succeeds for an exact-fit 20-byte build_id_hash.
+  {
+    PerfDataProto perf_data_proto;
+    perf_data_proto.add_metadata_mask(1ULL << HEADER_BUILD_ID);
+    PerfDataProto_PerfBuildID* build_id = perf_data_proto.add_build_ids();
+    build_id->set_misc(0);
+    build_id->set_pid(1234);
+    build_id->set_filename("x");
+    build_id->set_build_id_hash(
+        std::string(sizeof(build_id_event::build_id), 'A'));
+
+    PerfReader reader;
+    ASSERT_TRUE(reader.Deserialize(perf_data_proto));
+    std::vector<char> output;
+    EXPECT_TRUE(reader.WriteToVector(&output));
+    EXPECT_FALSE(output.empty());
+  }
+}
+
+TEST(PerfSerializerTest, DeserializeBuildIDEventRejectsInvalidFilename) {
+  PerfSerializer serializer;
+
+  // Filename whose aligned build_id_event size exceeds u16 max (65535).
+  {
+    PerfDataProto_PerfBuildID build_id;
+    build_id.set_filename(std::string(
+        std::numeric_limits<u16>::max() - sizeof(build_id_event), 'a'));
+
+    malloced_unique_ptr<build_id_event> event;
+    EXPECT_FALSE(serializer.DeserializeBuildIDEvent(build_id, &event));
+    EXPECT_EQ(event, nullptr);
+  }
+
+  // Filename whose uint64-aligned build_id_event size still exceeds u16 max
+  // (sizeof(build_id_event) == 36; Align(65496 + 1) == 65504;
+  // 36 + 65504 == 65540 > 65535).
+  {
+    PerfDataProto_PerfBuildID build_id;
+    build_id.set_filename(std::string(65496, 'a'));
+
+    malloced_unique_ptr<build_id_event> event;
+    EXPECT_FALSE(serializer.DeserializeBuildIDEvent(build_id, &event));
+    EXPECT_EQ(event, nullptr);
+  }
+
+  // Filename starting with or containing an embedded NUL byte is rejected
+  // cleanly instead of aborting.
+  {
+    PerfDataProto_PerfBuildID leading_nul;
+    leading_nul.set_filename(std::string("\0abc", 4));
+    malloced_unique_ptr<build_id_event> event;
+    EXPECT_FALSE(serializer.DeserializeBuildIDEvent(leading_nul, &event));
+    EXPECT_EQ(event, nullptr);
+  }
+
+  {
+    PerfDataProto_PerfBuildID interior_nul;
+    interior_nul.set_filename(std::string("a\0b", 3));
+    malloced_unique_ptr<build_id_event> event;
+    EXPECT_FALSE(serializer.DeserializeBuildIDEvent(interior_nul, &event));
+    EXPECT_EQ(event, nullptr);
+  }
 }
 
 // Regression test for http://crbug.com/500746.
