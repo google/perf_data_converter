@@ -19,9 +19,8 @@ TEST(QuipperLibTest, ValidOldPerfCommandLine) {
 
 TEST(QuipperLibTest, InValidOldPerfCommandLine) {
   int argc = 6;
-  const char* argv[] = {
-      "quipper", "--duration",    "10",   "--perf_path",
-      "perf",    "--output_file", "file", "-- record -e cycles"};
+  const char* argv[] = {"quipper",       "--duration", "10",
+                        "--output_file", "file",       "-- record -e cycles"};
   std::vector<std::string> perf_args;
   int perf_duration = 0;
 
