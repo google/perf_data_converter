@@ -18,8 +18,6 @@
 namespace {
 
 DEFINE_int64(duration, 0, "Duration to run perf in seconds");
-DEFINE_string(perf_path, "",
-              "DEPRECATED: perf path is figured out by quipper. Path to perf");
 DEFINE_string(output_file, "/dev/stdout",
               "Path to store the output perf_data.pb.data");
 DEFINE_bool(run_inject, false,
@@ -39,10 +37,9 @@ bool ParsePerfArguments(int argc, const char* argv[], int* duration,
   *duration = FLAGS_duration;
   if (*duration <= 0) return false;
 
-  std::string perf_path = FLAGS_perf_path.empty()
-                              ? "perf"
-                              : FLAGS_perf_path;
-  perf_args->emplace_back(perf_path);
+  // The option parser only accepts the literal word "perf" as the command
+  // name. PerfRecorder replaces it with the path of the perf binary to run.
+  perf_args->emplace_back("perf");
 
   for (int i = 1; i < argc; i++) {
     perf_args->emplace_back(argv[i]);
@@ -57,8 +54,8 @@ bool ParsePerfArguments(int argc, const char* argv[], int* duration,
 
   if (run_inject) {
     quipper::SplitString(inject_args_string, ';', inject_args);
-    // Similar to perf_args, insert the perf_path in front of inject_args.
-    inject_args->emplace(inject_args->begin(), perf_path);
+    // Similar to perf_args, insert "perf" in front of inject_args.
+    inject_args->emplace(inject_args->begin(), "perf");
   }
   return true;
 }
@@ -85,7 +82,6 @@ bool RecordPerf(int perf_duration, const std::vector<std::string>& perf_args,
 // Usage is:
 // To run perf using quipper and generate a perf_data.pb.data:
 //   <exe> --duration <duration in seconds>
-//         --perf_path <path to perf>
 //         --output_file <path to store the output perf_data.pb.data>
 //         [--run_inject]
 //         [--inject_arg <perf inject argument>]
@@ -119,14 +115,12 @@ int main(int argc, char* argv[]) {
 
   LOG(ERROR) << "Invalid command line.";
   LOG(ERROR) << "Usage: " << argv[0] << " --duration <duration in seconds>"
-             << " --perf_path <path to perf>"
              << " --output_file <path to store the output perf_data.pb.data>"
              << " [--run_inject]"
              << " [--inject_args <hyphen-separated perf inject arguments>]"
              << " -- <perf arguments>"
              << "\nor\n"
              << argv[0] << " <duration in seconds>"
-             << " <path to perf>"
-             << " <perf arguments>";
+             << " perf <perf arguments>";
   return EXIT_FAILURE;
 }
