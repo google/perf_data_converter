@@ -177,7 +177,6 @@ std::vector<std::vector<std::string>> AllowlistedRecordInputs() {
       {"perf", "record", "--count=1000003"},
       {"perf", "record", "-F", "499"},
       {"perf", "record", "--freq=499"},
-      {"perf", "record", "-F", "max"},
       {"perf", "record", "-g"},
       {"perf", "record", "-b"},
       {"perf", "record", "--branch-any"},
@@ -185,6 +184,17 @@ std::vector<std::vector<std::string>> AllowlistedRecordInputs() {
        "-b"},
       {"perf", "record", "-a", "-g", "-F", "499"},
   };
+}
+
+bool IsFileReadable(const char* path) {
+  const int fd = open(path, O_RDONLY);
+  if (fd < 0) {
+    return false;
+  }
+  char byte = 0;
+  const ssize_t n = read(fd, &byte, 1);
+  close(fd);
+  return n == 1;
 }
 
 // Compares quipper's parser with whichever perf binary GetPerfPath() returns.
@@ -200,20 +210,14 @@ class PerfOptionParserDifferentialTest : public ::testing::Test {
     }
   }
 
-  std::string perf_path_;
-};
-
-TEST_F(PerfOptionParserDifferentialTest, RecordCanonicalOptionsAcceptedByPerf) {
-  ScopedTempFile output_file;
-  ASSERT_FALSE(output_file.path().empty());
-
-  for (const auto& input : AllowlistedRecordInputs()) {
+  void ExpectRecordInputAcceptedByPerf(const std::vector<std::string>& input,
+                                       const std::string& output_path) const {
     const std::optional<ParsedPerfCommand> parsed = ParsePerfCommandLine(input);
     ASSERT_TRUE(parsed.has_value()) << JoinArgs(input);
     ASSERT_EQ(parsed->subcommand, PerfSubcommand::kRecord) << JoinArgs(input);
 
     std::vector<std::string> cmd = {
-        perf_path_, "record", "--dry-run", "-o", output_file.path(),
+        perf_path_, "record", "--dry-run", "-o", output_path,
     };
     cmd.insert(cmd.end(), parsed->canonical_options.begin(),
                parsed->canonical_options.end());
@@ -225,15 +229,9 @@ TEST_F(PerfOptionParserDifferentialTest, RecordCanonicalOptionsAcceptedByPerf) {
     EXPECT_EQ(res.exit_code, 0)
         << "cmd: " << JoinArgs(cmd) << "\nstderr: " << res.stderr_output;
   }
-}
 
-// Linux perf record --dry-run does not execute the target command, so placing
-// an unknown option immediately after the canonical options (without "--")
-// checks both that no canonical option consumed the next argv token as its
-// value and that none ended option parsing early.
-TEST_F(PerfOptionParserDifferentialTest,
-       RecordCanonicalOptionsDoNotShiftArgvBoundary) {
-  for (const auto& input : AllowlistedRecordInputs()) {
+  void ExpectRecordInputDoesNotShiftArgvBoundary(
+      const std::vector<std::string>& input) const {
     const std::optional<ParsedPerfCommand> parsed = ParsePerfCommandLine(input);
     ASSERT_TRUE(parsed.has_value()) << JoinArgs(input);
 
@@ -253,6 +251,43 @@ TEST_F(PerfOptionParserDifferentialTest,
                 Contains(res.stderr_output, kCanaryName))
         << "cmd: " << JoinArgs(cmd) << "\nstderr: " << res.stderr_output;
   }
+
+  std::string perf_path_;
+};
+
+TEST_F(PerfOptionParserDifferentialTest, RecordCanonicalOptionsAcceptedByPerf) {
+  ScopedTempFile output_file;
+  ASSERT_FALSE(output_file.path().empty());
+
+  for (const auto& input : AllowlistedRecordInputs()) {
+    ExpectRecordInputAcceptedByPerf(input, output_file.path());
+  }
+}
+
+// Linux perf record --dry-run does not execute the target command, so placing
+// an unknown option immediately after the canonical options (without "--")
+// checks both that no canonical option consumed the next argv token as its
+// value and that none ended option parsing early.
+TEST_F(PerfOptionParserDifferentialTest,
+       RecordCanonicalOptionsDoNotShiftArgvBoundary) {
+  for (const auto& input : AllowlistedRecordInputs()) {
+    ExpectRecordInputDoesNotShiftArgvBoundary(input);
+  }
+}
+
+TEST_F(PerfOptionParserDifferentialTest,
+       RecordFreqMaxAcceptedWhenMaxSampleRateSysctlReadable) {
+  constexpr const char* kMaxSampleRatePath =
+      "/proc/sys/kernel/perf_event_max_sample_rate";
+  if (!IsFileReadable(kMaxSampleRatePath)) {
+    GTEST_SKIP() << kMaxSampleRatePath << " is not readable";
+  }
+
+  ScopedTempFile output_file;
+  ASSERT_FALSE(output_file.path().empty());
+  const std::vector<std::string> input = {"perf", "record", "-F", "max"};
+  ExpectRecordInputAcceptedByPerf(input, output_file.path());
+  ExpectRecordInputDoesNotShiftArgvBoundary(input);
 }
 
 TEST_F(PerfOptionParserDifferentialTest, InjectCanonicalOptionsAcceptedByPerf) {
